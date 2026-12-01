@@ -1,0 +1,147 @@
+# Anonymizer Pass 1: development plan
+
+*Started 2026-12-01. Built from [the anonymizer design](../design-docs/2026-11-20-anonymizer-design.md) and the decisions in rounds 1 and 2 below. Tick each box when it is done.*
+
+Related: [known limitations](../known-limitations.md) · [feature debt](../feature-debt.md)
+
+## Decisions (round 1, 2026-12-01)
+
+| # | Topic | Decision |
+|---|---|---|
+| Q1 | Time of the on-shift lookup | Text is matched against everyone on shift at `t_event` **or** `t_recorded`. `author_role` uses `t_recorded` only. |
+| Q2 | Exact single-name hits that are ordinary words ("Mark the run bad") | Case-sensitive matching alone is **not enough**. Rule: Q15. |
+| Q3 | Word lists | A tracked `jargon.txt` plus a frozen common-English list committed to the repo. No new dependency. |
+| Q4 | Where fuzzy matching applies | Per token, on given and family tokens of 5 or more characters, after normalisation. Logins, emails, aliases and short names are matched exactly only. |
+| Q5 | Emails | A regex replaces every address with `[email]`. Logins of people on shift become their role. |
+| Q6 | Overlaps and IOVs | Shift intervals are closed. A person's roles are the **union over every IOV (shift file) that applies**, including the t_event and t_recorded windows from Q1. Roles are listed in order of first appearance, deduplicated, joined with `/`. |
+| Q7 | Competing spans | The longest match wins, then the leftmost. Leftover candidates go to Pass 2 as hints. |
+| Q8 | Pass 1 → Pass 2 handoff | Frozen `Span(start, end, text, kind, reason, person_ids)`. Pass 1 returns `(text, replaced_spans, hint_spans)`. |
+| Q9 | Scope of this milestone | Loaders, variants and matcher, the `anonymize()` facade, the `model.py` stub, **and `audit()`**. `audit()` draws a sample of records for humans to check (Q17–Q20). |
+| Q10 | Old skeleton | Delete `RoleDirectory`. Keep `Anonymized`: `replaced` counts role tokens, `removed` counts `[person]` and `[email]`, and `found_by_model` stays 0 until Pass 2 exists. |
+| Q11 | Where `RawRecord` and the tests live | Keep importing `adapters.base` through the example-device `PYTHONPATH`. Tests go in `anonymizer/tests/` and run from a pixi task. Logged as [feature debt](../feature-debt.md). |
+| Q12 | Validation and `fields` | An overlay id missing from the directory stops start-up. Strings nested in `fields` lists and dicts are scanned recursively (values only, not keys). |
+| Q13 | Directory backend and refresh | Not now. YAML directory only, for toy experiments. The CMS backend and the daily refresh are [feature debt](../feature-debt.md). |
+| Q14 | Branch and workflow | Commit `.gitignore` on `prototype/synthetic-record`, merge it into `main`, then branch `feature/pass1`. Work test-first, one step per commit. |
+
+## Decisions (round 2, 2026-12-01)
+
+| # | Topic | Decision |
+|---|---|---|
+| Q15 | Common-word single names | **Tentatively the position rule.** An exact single-token hit that is a common or jargon word is replaced when it is capitalised mid-sentence. It becomes a hint for Pass 2 when it starts a sentence or line, or is in all caps. May be adjusted later: see [known limitations](../known-limitations.md). |
+| Q16 | Pass 2 fails | Pass 1 output alone never reaches the Record. If Pass 2 fails or times out, the record is **held back**. |
+| Q17 | Audit sampling | A seeded random sample of N records (default 200), stratified by `source`, plus every record with unresolved hints up to a cap. The same seed always gives the same sample. |
+| Q18 | Audit review | A local JSONL entry per sampled record, holding the raw and anonymized text. Reviewers list the names they find in the raw text, and any wrongly replaced substrings. `audit()` reports **recall** (go/no-go) and **over-redaction** (reported only). |
+| Q19 | Where the audit sample lives | In a git-ignored `audit/` folder on the machine that holds the raw records. It is never committed or sent anywhere, and only aggregate numbers go into reports. This is a stopgap: production needs a new strategy, see [known limitations](../known-limitations.md). |
+| Q20 | Audit in toy experiments | The synthetic generator writes the names it inserted as marks, in the same JSONL format, so `audit()` runs unchanged. Human review starts with real records. |
+| Q21 | Author token with several roles | The roles are joined with `/`, the same rule as in the text (Q6). |
+
+## Steps
+
+### 0. Repository setup
+- [ ] Commit the pending `.gitignore` change on `prototype/synthetic-record`
+- [ ] Merge `prototype/synthetic-record` into `main`, then branch `feature/pass1`
+- [ ] Add `anonymizer/tests/` with a `conftest.py` that loads only synthetic fixtures
+- [ ] Add a pixi task in `example-device/pixi.toml`: `test-anon = "pytest ../anonymizer/tests"`
+- [ ] Add `.gitignore` entries for the real files: `shiftlist/`, `people.yaml`, `people.overlay.yaml`, `audit/` (see step 10)
+
+### 1. Types (`anonymizer/__init__.py`, `anonymizer/types.py`)
+- [ ] Delete `RoleDirectory`
+- [ ] Add a frozen `Span(start, end, text, kind, reason, person_ids)`, where `kind` ∈ {name, initials, email, login} and `reason` ∈ {exact, fuzzy, ambiguous-word, short, shared-name, …}
+- [ ] Add a frozen `Pass1Result(text, replaced, hints)`
+- [ ] Update the `Anonymized` docstrings to the counter meanings from Q10
+- [ ] Update `EXAMPLE` so it matches the replacement tokens
+
+### 2. People (`people.py`)
+- [ ] `Person(id, familyname, givenname, emails, logins, nicknames, spellings, aliases)`
+- [ ] A `PeopleDirectory` protocol with `get(id)`, `ids()` and `refresh()` (the refresh is only an interface for now: Q13)
+- [ ] `YamlPeopleDirectory` loaded from `people.example.yaml`
+- [ ] Overlay loader that merges nicknames, spellings and aliases. **An unknown id stops start-up**, and the error names the file and line.
+- [ ] Track `people.example.yaml` and `people.overlay.example.yaml`, synthetic only
+- [ ] Tests: loading, merging, unknown overlay id, missing fields
+
+### 3. Shift list (`shiftlist.py`)
+- [ ] Load every `*.yaml` under `$ORCHESTRA_SHIFTLIST` at start-up
+- [ ] Validate each file: `start`, `end`, `timezone` (a valid IANA zone), `start < end`, a crew that is not empty, postings whose `roles` and `people` are not empty, and every id known to the directory. **Any error stops start-up and names the file and line** (from the YAML node marks).
+- [ ] Convert local times to epoch UTC with `zoneinfo`. Intervals are closed `[start, end]`.
+- [ ] `on_shift(t) -> dict[id, tuple[role, ...]]`: the union over every overlapping file, with roles in first-appearance order
+- [ ] `on_shift_any(*ts)`: the union over several instants (Q1, Q6)
+- [ ] Track `shiftlist.example/` with at least two overlapping shifts (a hand-over) and one gap
+- [ ] Tests: hand-over union, gap (nobody on shift), the boundary instants, the same person with different roles in two IOVs, each invalid case
+
+### 4. Normalisation (`normalise.py`)
+- [ ] NFKC, case-fold, accents stripped (José = Jose)
+- [ ] **An offset map from normalised text back to the original**, because NFKC and case-folding can change string length (ß, ligatures)
+- [ ] Extra variant forms: ü→ue, ö→oe, ä→ae, ß→ss
+- [ ] Hyphens and spaces treated as the same
+- [ ] Optional name particles: van, van der, von, de, de la, al-, bin, ibn, …
+- [ ] Tests: round trip of the offsets on accented, ligature and CJK text
+
+### 5. Word lists (`data/`)
+- [ ] `jargon.txt`: HB, HE, HF, HO, DQM, DCS, DOC, HCAL, ECAL, RPC, CSC, DT, … (ask the team to add to it)
+- [ ] `common_en.txt`: a frozen English list, with its source and license written in the file header
+- [ ] A loader that returns a single `frozenset` of normalised forms
+
+### 6. Variants (`variants.py`)
+- [ ] For each person on shift, generate `Variant(form, kind, person_id, fuzzy_ok, short, common_word)`:
+  - [ ] both name orders, given names joined or hyphenated, "Family, Given"
+  - [ ] initial plus family name, and given name plus initial
+  - [ ] given name alone, and family name alone
+  - [ ] nickname plus family name, nicknames, spellings, aliases (exact)
+  - [ ] logins and emails (exact)
+- [ ] Initials only when they are listed as a nickname, never generated
+- [ ] `short` = 3 characters or fewer, so whole word only, capitalisation as in the directory, never fuzzy
+- [ ] `fuzzy_ok` = a given or family token of 5 or more characters (Q4)
+- [ ] `common_word` = the form is in the jargon or English list (used by O1)
+- [ ] Tests: the variant sets for Li Hua Yu, Mohammad (with Mo), and a particle name (van der Berg)
+
+### 7. Matcher (`matcher.py`)
+- [ ] Exact multi-token matching on normalised text, via a single compiled regex or an Aho–Corasick automaton
+- [ ] Whole-word, case-sensitive matching for short names
+- [ ] Per-token fuzzy matching with `rapidfuzz.distance.DamerauLevenshtein`: distance ≤ 1 for 5–7 characters, ≤ 2 for 8 or more
+- [ ] A fuzzy hit that is a common or jargon word → a hint (`reason=ambiguous-word`), not replaced
+- [ ] An exact single-token hit that is a common word (Q15): replaced when capitalised mid-sentence; a hint at the start of a sentence or line, or in all caps
+- [ ] Email regex for any address → `[email]`
+- [ ] Possessives: `'s`, `’s`, and a bare `'` after s
+- [ ] Overlap resolution: the longest match, then the leftmost (Q7). The losers become hints.
+- [ ] Two on-shift people match one form: the roles they share, or `[person]` if they share none
+- [ ] Tests: every case in the design's test list, plus, with Mark on shift: "The tracker tripped. Mark the run bad." (a hint), "Called Mark about it." (replaced), "MARK" in a heading (a hint), and Mark at the start of a line (a hint)
+
+### 8. Replacement and fields (`replace.py`)
+- [ ] Apply spans right to left on the original text, using the offset map
+- [ ] Tokens: `[role]`, `[r1/r2]`, `[role]'s`, `[person]`, `[email]`
+- [ ] Recursive scan of every string value in `fields` (values only)
+- [ ] `author`: set to `None`, with `author_role` from `on_shift(t_recorded)`. Several roles are joined with `/` (Q21). An author not on shift gets `None`.
+- [ ] Tests: offsets after several replacements, nested fields, an author not on shift
+
+### 9. Pass 2 interface (`model.py`)
+- [ ] A `SpanModel` protocol: `find(text, hints) -> list[Span]`
+- [ ] `StubModel` that returns `[]`
+- [ ] **An endpoint check**: refuse any endpoint that is not loopback, RFC 1918, or on an allowlisted internal network. Test it with hosted URLs (api.anthropic.com, api.openai.com).
+- [ ] When Pass 2 fails or times out, the record is held back (Q16): `anonymize()` raises `Pass2Unavailable` and the caller does not forward the record. Test it with a failing stub.
+- [ ] A test marked `@pytest.mark.model`, skipped by default
+
+### 10. Facade and audit (`anonymizer.py`)
+- [ ] `Pass1Anonymizer.anonymize(record) -> Anonymized`: shift lookup → variants → matcher → Pass 2 (stub) → replacement → counts
+- [ ] Build the variants once per set of people on shift (a cache keyed by a frozenset of ids)
+- [ ] `audit.sample(records, n=200, seed, hint_cap)`: a sample stratified by `source`, plus records with hints up to `hint_cap` (Q17)
+- [ ] `audit.export(sample, dir)`: one JSONL line per record, `{native_id, source, raw, anonymized, marked: [], wrongly_replaced: []}`, written to a git-ignored `audit/` folder (Q18, Q19)
+- [ ] `audit.score(dir)`: **recall** = the fraction of marked occurrences in the raw text covered by a replaced span; **over-redaction** = the fraction of replacements listed as wrong. Only these aggregates are printed.
+- [ ] Wire this into `Anonymizer.audit()`
+- [ ] Tests: the seed gives the same sample, the stratification, scoring on hand-made marks
+- [ ] Tests: synthetic records end to end, and checks that the counts are right
+
+### 11. Toy experiment
+- [ ] Generate synthetic records (`orchestra synth`) using names from `people.example.yaml`
+- [ ] Change the generator so it writes the names it inserts as audit marks in the JSONL format (Q20)
+- [ ] Run `audit()` on the toy set and record the recall and over-redaction
+- [ ] Run Pass 1 and write a short report: replaced, hints, misses, false positives
+- [ ] Add what we learn to [known limitations](../known-limitations.md)
+
+### 12. Wrap-up
+- [ ] `graphify update .` (or `/graphify .` if the docs changed)
+- [ ] A session record in `dev-log/salvatore/`, linked to the graph report for that date
+- [ ] Open the PR `feature/pass1` → `main`
+
+## Open questions
+
+None for Pass 1. Pass 2 (model, GPU, speed budget, recall target) goes to the team vote in the design doc.
