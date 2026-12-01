@@ -1,0 +1,11 @@
+{
+  "name": "operations-orchestra",
+  "owner": { "name": "Operations Orchestra" },
+  "plugins": [
+    {
+      "name": "orchestra",
+      "source": "./",
+      "description": "Development workflow skills for the Operations Orchestra"
+    }
+  ]
+}

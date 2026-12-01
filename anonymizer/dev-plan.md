@@ -4,6 +4,8 @@
 
 Related: [known limitations](../known-limitations.md) · [feature debt](../feature-debt.md)
 
+Gate: `cd example-device && pixi run test` (step 0 changes it to `cd example-device && pixi run test && pixi run test-anon`)
+
 ## Decisions (round 1, 2026-12-01)
 
 | # | Topic | Decision |
@@ -21,7 +23,7 @@ Related: [known limitations](../known-limitations.md) · [feature debt](../featu
 | Q11 | Where `RawRecord` and the tests live | Keep importing `adapters.base` through the example-device `PYTHONPATH`. Tests go in `anonymizer/tests/` and run from a pixi task. Logged as [feature debt](../feature-debt.md). |
 | Q12 | Validation and `fields` | An overlay id missing from the directory stops start-up. Strings nested in `fields` lists and dicts are scanned recursively (values only, not keys). |
 | Q13 | Directory backend and refresh | Not now. YAML directory only, for toy experiments. The CMS backend and the daily refresh are [feature debt](../feature-debt.md). |
-| Q14 | Branch and workflow | Commit `.gitignore` on `prototype/synthetic-record`, merge it into `main`, then branch `feature/pass1`. Work test-first, one step per commit. |
+| Q14 | Branch and workflow | Commit `.gitignore` on `prototype/synthetic-record`, merge it into `main`, then branch `feature/pass1`. Work test-first, one step per commit. *Revised 2026-12-01: one branch and one PR per step, `feature/anonymizer-step<N>`, following the `orchestra-dev-session` skill.* |
 
 ## Decisions (round 2, 2026-12-01)
 
@@ -39,9 +41,10 @@ Related: [known limitations](../known-limitations.md) · [feature debt](../featu
 
 ### 0. Repository setup
 - [ ] Commit the pending `.gitignore` change on `prototype/synthetic-record`
-- [ ] Merge `prototype/synthetic-record` into `main`, then branch `feature/pass1`
+- [ ] Merge `prototype/synthetic-record` into `main`; the rest of this step goes on `feature/anonymizer-step0`, and each later step on its own `feature/anonymizer-step<N>`
 - [ ] Add `anonymizer/tests/` with a `conftest.py` that loads only synthetic fixtures
 - [ ] Add a pixi task in `example-device/pixi.toml`: `test-anon = "pytest ../anonymizer/tests"`
+- [ ] Update the `Gate:` line above to also run `pixi run test-anon`
 - [ ] Add `.gitignore` entries for the real files: `shiftlist/`, `people.yaml`, `people.overlay.yaml`, `audit/` (see step 10)
 
 ### 1. Types (`anonymizer/__init__.py`, `anonymizer/types.py`)
@@ -140,7 +143,7 @@ Related: [known limitations](../known-limitations.md) · [feature debt](../featu
 ### 12. Wrap-up
 - [ ] `graphify update .` (or `/graphify .` if the docs changed)
 - [ ] A session record in `dev-log/salvatore/`, linked to the graph report for that date
-- [ ] Open the PR `feature/pass1` → `main`
+- [ ] Check that every step's PR (`feature/anonymizer-step0` … `step11`) is merged into `main`
 
 ## Open questions
 
