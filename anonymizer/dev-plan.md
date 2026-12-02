@@ -215,10 +215,10 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 - [x] The `@pytest.mark.model` test and the `span_model` fixture run against `SpacyModel` (pays back the feature-debt entry)
 - [x] Tests: names mid-sentence and at a sentence start, a jargon term tagged as a person, a model that fails to load, an exception on one record → `Pass2Unavailable`
 
-### 16. Combining with Pass 1 (`replace.py`, `anonymizer.py`)
-- [ ] Clip model spans to the text outside Pass 1 tokens; drop spans inside a token (Q38); update [known limitations](../known-limitations.md)
-- [ ] Resolve a hint only where a PERSON span overlaps it, and give that span the hint's `person_ids` (Q36, Q37)
-- [ ] Tests: `Mark [Shift leader]` → `[person] [Shift leader]`, a span entirely inside a token, a hint resolved to a role, a hint left unresolved and counted, counters after clipping
+### 16. Combining with Pass 1 (`replace.py`, `anonymizer.py`) — PR operations-orchestra/anonymizer#17
+- [x] Clip model spans to the text outside Pass 1 tokens; drop spans inside a token (Q38); update [known limitations](../known-limitations.md)
+- [x] Resolve a hint only where a PERSON span overlaps it, and give that span the hint's `person_ids` (Q36, Q37)
+- [x] Tests: `Mark [Shift leader]` → `[person] [Shift leader]`, a span entirely inside a token, a hint resolved to a role, a hint left unresolved and counted, counters after clipping
 
 ### 17. Toy experiment with Pass 2
 - [ ] The generator also inserts phone numbers and writes them as audit marks
