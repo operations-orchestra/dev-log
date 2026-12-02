@@ -201,11 +201,11 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 - [x] [Known limitations](../known-limitations.md): over-redaction over the on-call window (Q26); [feature debt](../feature-debt.md): the toy generator inserts no on-call names (Q31)
 - [x] `graphify update .`, a session record and the graph report for that date
 
-### 14. Phone numbers (Pass 1, next to the e-mail regex)
-- [ ] `phone` added to `Span.kind`; `[phone]` written like `[email]`, counted in `removed` (Q44, Q46)
-- [ ] A phone regex with reason `pattern`: international numbers with `+`, national numbers with separators, short extensions only after a cue word (Q45)
-- [ ] The countries are a setting, default Switzerland; France one setting away (Q45)
-- [ ] Tests: Swiss and French numbers in several spellings, an extension after each cue word, a bare extension left alone, run and fill numbers and timestamps left alone, a phone number inside `fields`
+### 14. Phone numbers (Pass 1, next to the e-mail regex) — PR operations-orchestra/anonymizer#15
+- [x] `phone` added to `Span.kind`; `[phone]` written like `[email]`, counted in `removed` (Q44, Q46)
+- [x] A phone regex with reason `pattern`: international numbers with `+`, national numbers with separators, short extensions only after a cue word (Q45)
+- [x] The countries are a setting, default Switzerland; France one setting away (Q45)
+- [x] Tests: Swiss and French numbers in several spellings, an extension after each cue word, a bare extension left alone, run and fill numbers and timestamps left alone, a phone number inside `fields`
 
 ### 15. `SpacyModel` (`model.py`)
 - [ ] Remove `text-anonymizer` from `example-device/pixi.toml` and `pixi.lock`, and from the import check in `utils/Dockerfile`; spaCy and `en_core_web_sm` stay (Q33)
