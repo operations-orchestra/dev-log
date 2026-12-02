@@ -59,6 +59,26 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 | Q30 | Privacy | The real on-call list gets the **same hard rule as the shift list**: never committed, never sent anywhere. Project `CLAUDE.md`, the design's "Hard rules", and `oncall/` in `.gitignore`. Only the synthetic `oncall.example/` is tracked. |
 | Q31 | Toy experiment | `toy.py` copies and loads `oncall.example/`. The generator does **not** yet insert on-call names into records: logged as [feature debt](../feature-debt.md). |
 
+## Decisions (round 5, 2026-12-02): Pass 2 with spaCy
+
+| # | Topic | Decision |
+|---|---|---|
+| Q32 | Model | Pass 2 starts with **option D** of the design vote: spaCy named-entity recognition, the easiest first step. It sits behind `SpanModel`, so a llama-based LLM (option A) stays open, especially for the summarizer. |
+| Q33 | `text-anonymizer` | **Dropped.** It loads its model at import time, rewrites text with its own `[ENTITY_PERSON_1]` placeholders and keeps a reversible map of raw names. `SpacyModel` calls spaCy directly. |
+| Q34 | Handoff | Unchanged (Q22): in the same process, one string at a time, Pass 2 reads `Pass1Result.text`. Text with only Pass 1 applied is never written anywhere (Q16). |
+| Q35 | What is removed | **Person names and phone numbers only.** Organisations, places, dates, URLs and spaCy's other entity types are left alone. |
+| Q36 | Hints | A hint is replaced only where a spaCy PERSON span overlaps it. `unresolved_hints` is still counted. |
+| Q37 | Roles | A spaCy span that overlaps a hint takes the hint's `person_ids`, so it gets the role token; any other spaCy span becomes `[person]`. |
+| Q38 | Pass 1 tokens | Model spans are **clipped** so they never cover a Pass 1 token: a span inside a token is dropped, one that overlaps a token is cut back to the text outside it. |
+| Q39 | Jargon | A PERSON span whose text is in `jargon.txt` is dropped. Glossary terms that are also names (ALICE, Victor, …) are still replaced. |
+| Q40 | spaCy model | The model name is a setting, default `en_core_web_sm`. The toy experiment also runs `en_core_web_trf`. English only (a known limitation). |
+| Q41 | Start-up | The model is loaded once, when the anonymizer is built; if it does not load, start-up fails. A failure on one record still raises `Pass2Unavailable` (Q16). |
+| Q42 | Targets | No recall or over-redaction targets yet: they will be tuned, logged in [feature debt](../feature-debt.md). |
+| Q43 | Plan | Steps 14–18 below. Sending a record's strings to spaCy in one call stays deferred. |
+| Q44 | Phone token | A phone number becomes `[phone]`; `phone` is added to `Span.kind`. |
+| Q45 | Phone formats | International numbers with `+` and national numbers with separators, always. Short internal extensions only right after a cue word (`tel`, `phone`, `call`, `ext`, `x`, `mobile`). Run and fill numbers must survive. The **countries are a setting**, default Switzerland (CERN numbers are Swiss, sometimes French). |
+| Q46 | Phone placement | The phone regex lives in **Pass 1**, next to the e-mail regex (reason `pattern`, counted as removed), so Pass 2 stays spaCy only. |
+
 ## Steps
 
 ### 0. Repository setup — PRs operations-orchestra/anonymizer#1, operations-orchestra/example-device#1
@@ -181,6 +201,36 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 - [x] [Known limitations](../known-limitations.md): over-redaction over the on-call window (Q26); [feature debt](../feature-debt.md): the toy generator inserts no on-call names (Q31)
 - [x] `graphify update .`, a session record and the graph report for that date
 
+### 14. Phone numbers (Pass 1, next to the e-mail regex)
+- [ ] `phone` added to `Span.kind`; `[phone]` written like `[email]`, counted in `removed` (Q44, Q46)
+- [ ] A phone regex with reason `pattern`: international numbers with `+`, national numbers with separators, short extensions only after a cue word (Q45)
+- [ ] The countries are a setting, default Switzerland; France one setting away (Q45)
+- [ ] Tests: Swiss and French numbers in several spellings, an extension after each cue word, a bare extension left alone, run and fill numbers and timestamps left alone, a phone number inside `fields`
+
+### 15. `SpacyModel` (`model.py`)
+- [ ] Remove `text-anonymizer` from `example-device/pixi.toml` and `pixi.lock`, and from the import check in `utils/Dockerfile`; spaCy and `en_core_web_sm` stay (Q33)
+- [ ] `SpacyModel(model="en_core_web_sm")`, a `SpanModel`: loads the model once when built and fails start-up if it does not load (Q40, Q41)
+- [ ] PERSON entities become `Span(kind="name", reason="model")`; spans whose text is in `jargon.txt` are dropped (Q35, Q39)
+- [ ] The anonymizer takes the model as a setting; `StubModel` stays for tests
+- [ ] The `@pytest.mark.model` test and the `span_model` fixture run against `SpacyModel` (pays back the feature-debt entry)
+- [ ] Tests: names mid-sentence and at a sentence start, a jargon term tagged as a person, a model that fails to load, an exception on one record → `Pass2Unavailable`
+
+### 16. Combining with Pass 1 (`replace.py`, `anonymizer.py`)
+- [ ] Clip model spans to the text outside Pass 1 tokens; drop spans inside a token (Q38); update [known limitations](../known-limitations.md)
+- [ ] Resolve a hint only where a PERSON span overlaps it, and give that span the hint's `person_ids` (Q36, Q37)
+- [ ] Tests: `Mark [Shift leader]` → `[person] [Shift leader]`, a span entirely inside a token, a hint resolved to a role, a hint left unresolved and counted, counters after clipping
+
+### 17. Toy experiment with Pass 2
+- [ ] The generator also inserts phone numbers and writes them as audit marks
+- [ ] Run `audit()` and the Pass 1 + Pass 2 report with `en_core_web_sm` and with `en_core_web_trf` (`trf` for the experiment only, not the default image) (Q40)
+- [ ] Report: recall, over-redaction, what spaCy catches that Pass 1 missed (off-shift names, sentence-start hints), and its false positives
+- [ ] [Feature debt](../feature-debt.md): recall and over-redaction targets still to tune (Q42); [known limitations](../known-limitations.md): English only (Q40)
+- [ ] Design doc: the open section records option D as the first Pass 2, option A still open (Q32)
+
+### 18. Wrap-up
+- [ ] `graphify update .`, a session record and the graph report for that date
+- [ ] Check that every step's PR is merged into `main`
+
 ## Open questions
 
-None for Pass 1. Pass 2 (model, GPU, speed budget, recall target) goes to the team vote in the design doc.
+None for steps 14–18. The LLM option (A), GPU and speed budget stay with the team vote in the design doc.
