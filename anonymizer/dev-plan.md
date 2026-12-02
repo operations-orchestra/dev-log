@@ -86,10 +86,10 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] `family_parts`: the single family names inside a compound one (Espinoza García → Espinoza, García; Ortega y Gasset → Ortega, Gasset), for Spanish and Portuguese double family names *(added in the session, 2026-12-02)*
 - [x] Tests: round trip of the offsets on accented, ligature and CJK text
 
-### 5. Word lists (`data/`)
-- [ ] `jargon.txt`: HB, HE, HF, HO, DQM, DCS, DOC, HCAL, ECAL, RPC, CSC, DT, … (ask the team to add to it)
-- [ ] `common_en.txt`: a frozen English list, with its source and license written in the file header
-- [ ] A loader that returns a single `frozenset` of normalised forms
+### 5. Word lists (`data/`) — PR operations-orchestra/anonymizer#6
+- [x] `jargon.txt`: HB, HE, HF, HO, DQM, DCS, DOC, HCAL, ECAL, RPC, CSC, DT, … (ask the team to add to it)
+- [x] `common_en.txt`: a frozen English list, with its source and license written in the file header
+- [x] A loader that returns a single `frozenset` of normalised forms
 
 ### 6. Variants (`variants.py`)
 - [ ] For each person on shift, generate `Variant(form, kind, person_id, fuzzy_ok, short, common_word)`:
