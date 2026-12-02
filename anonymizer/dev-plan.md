@@ -141,12 +141,12 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] Tests: the seed gives the same sample, the stratification, scoring on hand-made marks
 - [x] Tests: synthetic records end to end, and checks that the counts are right
 
-### 11. Toy experiment
-- [ ] Generate synthetic records (`orchestra synth`) using names from `people.example.yaml`
-- [ ] Change the generator so it writes the names it inserts as audit marks in the JSONL format (Q20)
-- [ ] Run `audit()` on the toy set and record the recall and over-redaction
-- [ ] Run Pass 1 and write a short report: replaced, hints, misses, false positives
-- [ ] Add what we learn to [known limitations](../known-limitations.md)
+### 11. Toy experiment — PRs operations-orchestra/anonymizer#12, operations-orchestra/example-device#3
+- [x] Generate synthetic records (`orchestra synth`) using names from `people.example.yaml`
+- [x] Change the generator so it writes the names it inserts as audit marks in the JSONL format (Q20)
+- [x] Run `audit()` on the toy set and record the recall and over-redaction
+- [x] Run Pass 1 and write a short report: replaced, hints, misses, false positives ([toy experiment](2026-12-02-toy-experiment.md))
+- [x] Add what we learn to [known limitations](../known-limitations.md)
 
 ### 12. Wrap-up
 - [ ] `graphify update .` (the graph holds code only)
