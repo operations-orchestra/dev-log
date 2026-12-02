@@ -43,6 +43,22 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 |---|---|---|
 | Q22 | What text Pass 2 reads | **Pass 1's rewritten text** (`Pass1Result.text`), never the original, so names Pass 1 replaced never reach the model. Pass 1 replaces first, then Pass 2 runs. `Pass1Result.replaced` indexes the original text; `Pass1Result.hints` and Pass 2's spans index the rewritten text. Pass 2's spans are applied to the rewritten text. |
 
+## Decisions (round 4, 2026-12-02): on-call experts
+
+On-call experts are people the shifters call in. They hold an on-call role for a long window (typically a week), not a shift.
+
+| # | Topic | Decision |
+|---|---|---|
+| Q23 | Layout | On-call files use the **shift-file format** (`start`, `end`, `timezone`, `crew`) with long windows, in their own folder **`$ORCHESTRA_ONCALL`**. A per-role rota format was considered and not chosen: it needs a new parser and its only gain (checking gaps within one rota) is not needed now. |
+| Q24 | Matching | On-call people are matched **exactly like people on shift**: role replacement, roles unioned with any shift roles (Q6), and `author_role`. Lookup instants as in Q1: the text is matched against `t_event` **or** `t_recorded`, and `author_role` uses `t_recorded` only. |
+| Q25 | Role names | On-call roles show their status **by convention only**, e.g. `HCAL on-call` → `[HCAL on-call]`. The loader does not enforce it. |
+| Q26 | Over-redaction | An on-call expert is matched for the whole window, not only when called. Over-redaction of common-word names over that window is **accepted**, logged in [known limitations](../known-limitations.md) and measured by the audit. Narrowing the window would need call detection (a Pass 2 matter). |
+| Q27 | Required | `$ORCHESTRA_ONCALL` is **required**: unset, not a folder, or holding no `*.yaml` file stops start-up, as for the shift list. A collaboration without on-call rotas keeps a deliberate placeholder. |
+| Q28 | API | `ShiftList.load(people, path=None, oncall=None)` reads both folders (each defaulting to its environment variable) and returns **one merged `ShiftList`**. A `Shift` carries no shift/on-call tag. `on_shift()`, `on_shift_any()` and `Pass1Anonymizer` are unchanged. |
+| Q29 | Overlapping folders | If the folders are the same, or one is inside the other, the loader emits **`warnings.warn`** naming both and goes on (some collaborations keep on-call in the shift files). Each file is read **once**, by resolved path. |
+| Q30 | Privacy | The real on-call list gets the **same hard rule as the shift list**: never committed, never sent anywhere. Project `CLAUDE.md`, the design's "Hard rules", and `oncall/` in `.gitignore`. Only the synthetic `oncall.example/` is tracked. |
+| Q31 | Toy experiment | `toy.py` copies and loads `oncall.example/`. The generator does **not** yet insert on-call names into records: logged as [feature debt](../feature-debt.md). |
+
 ## Steps
 
 ### 0. Repository setup — PRs operations-orchestra/anonymizer#1, operations-orchestra/example-device#1
@@ -152,6 +168,18 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] `graphify update .` (the graph holds code only)
 - [x] A session record in `dev-log/salvatore/`, linked to the graph report for that date
 - [x] Check that every step's PR (`feature/anonymizer-step0` … `step11`) is merged into `main`
+
+### 13. On-call experts (`shiftlist.py`) — PRs operations-orchestra/anonymizer#13, operations-orchestra/example-device#4, operations-orchestra/utils#2
+- [x] Design doc: replace "On-call people are listed in every shift they cover. There are no standing roles." with the `$ORCHESTRA_ONCALL` folder (Q23–Q25), and add the on-call list to "Hard rules" (Q30)
+- [x] Project `CLAUDE.md`: the on-call list never leaves its machine, like the shift list (Q30); `oncall/` in `.gitignore`
+- [x] `ShiftList.load(people, path=None, oncall=None)`: `oncall` defaults to `$ORCHESTRA_ONCALL`; the same rules as the shift folder (unset, not a folder, no `*.yaml`, a `*.yml` file, any invalid file → `ShiftFileError` naming the file and line) (Q27, Q28)
+- [x] Merge both folders into one `ShiftList`; each file read once by resolved path; same or nested folders → `warnings.warn` naming both (Q29)
+- [x] Error messages shared by both folders say "shift or on-call file" where they now say "shift file"
+- [x] Track `tests/fixtures/oncall.example/` with week-long windows and `on-call` role names (Q25), and add **one synthetic person** to `people.example.yaml` who is on call but never on shift. First check which tests and toy outputs depend on the directory's size, and update them in this step.
+- [x] Update the callers of `ShiftList.load` (`toy.py`, `conftest.py`, tests); `toy.py` copies `oncall.example/` next to `shiftlist.example/` (Q31)
+- [x] Tests: the on-call-only person is replaced by their on-call role at `t_event` or `t_recorded` and gets `author_role` at `t_recorded`; a person on shift and on call at once gets the union of roles; a hand-over at the week boundary (closed intervals); a gap with nobody on call; each start-up failure of the on-call folder; the warning and the single read for the same folder and for nested folders
+- [x] [Known limitations](../known-limitations.md): over-redaction over the on-call window (Q26); [feature debt](../feature-debt.md): the toy generator inserts no on-call names (Q31)
+- [x] `graphify update .`, a session record and the graph report for that date
 
 ## Open questions
 

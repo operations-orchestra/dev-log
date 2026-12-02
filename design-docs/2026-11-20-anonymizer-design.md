@@ -13,7 +13,7 @@ No key from name to role is kept, so the result cannot be reversed.
 
 These are also recorded in the project `CLAUDE.md`.
 
-- **The shift list and the people directory never leave their machine.** They are never committed to any repository. Only synthetic `*.example.yaml` files are tracked.
+- **The shift list, the on-call list and the people directory never leave their machine.** They are never committed to any repository and never sent anywhere. Only synthetic `*.example.yaml` files and the synthetic `shiftlist.example/` and `oncall.example/` folders are tracked.
 - **Raw text never reaches a hosted model.** Pass 2 talks only to a model on the same machine or on the experiment's private network. The anonymizer refuses to start if its model endpoint is anywhere else.
 
 ## Shift list: one YAML file per shift
@@ -32,7 +32,19 @@ crew:                                  # list of postings
 
 - **Time window:** `start` and `end` are written in every file. Overlapping files are combined, which covers hand-overs, and gaps are allowed.
 - **Postings:** a posting means each listed person held all the listed roles during the shift.
-- **On-call people** are listed in every shift they cover. There are no standing roles.
+- **On-call experts** are people the shifters call in. They hold an on-call role for a long window (typically a week), not a shift. Their files use the **same format** (`start`, `end`, `timezone`, `crew`) with long windows, in their own folder **`$ORCHESTRA_ONCALL`** (dev-plan Q23). The folder is required, as the shift list is: unset, not a folder, or holding no `*.yaml` file stops start-up (Q27).
+
+  ```yaml
+  # $ORCHESTRA_ONCALL/2040-w09_hcal.yaml
+  start: 2040-02-27T09:00
+  end:   2040-03-05T09:00
+  timezone: Europe/Zurich
+  crew:
+    - roles:  [HCAL on-call]
+      people: [678901]
+  ```
+
+  On-call people are matched **exactly like people on shift**: their names become their role, their roles are unioned with any shift roles, and `author_role` uses `t_recorded` (Q24). `ShiftList.load(people, path, oncall)` reads both folders into one shift list (Q28). On-call role names show their status **by convention only**, e.g. `HCAL on-call` → `[HCAL on-call]` (Q25). An expert is matched over the whole window, not only when called: see [known limitations](../known-limitations.md) (Q26).
 - **Validation:** if anything is invalid (an unknown id, a missing field, an empty crew), the loader refuses to start and names the file and line. A silently skipped shift would leak names.
 
 ## People
