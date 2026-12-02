@@ -77,13 +77,14 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] Track `shiftlist.example/` with at least two overlapping shifts (a hand-over) and one gap
 - [x] Tests: hand-over union, gap (nobody on shift), the boundary instants, the same person with different roles in two IOVs, each invalid case
 
-### 4. Normalisation (`normalise.py`)
-- [ ] NFKC, case-fold, accents stripped (José = Jose)
-- [ ] **An offset map from normalised text back to the original**, because NFKC and case-folding can change string length (ß, ligatures)
-- [ ] Extra variant forms: ü→ue, ö→oe, ä→ae, ß→ss
-- [ ] Hyphens and spaces treated as the same
-- [ ] Optional name particles: van, van der, von, de, de la, al-, bin, ibn, …
-- [ ] Tests: round trip of the offsets on accented, ligature and CJK text
+### 4. Normalisation (`normalise.py`) — PR operations-orchestra/anonymizer#5
+- [x] NFKC, case-fold, accents stripped (José = Jose)
+- [x] **An offset map from normalised text back to the original**, because NFKC and case-folding can change string length (ß, ligatures)
+- [x] Extra variant forms: ü→ue, ö→oe, ä→ae, ß→ss
+- [x] Hyphens and spaces treated as the same
+- [x] Optional name particles: van, van der, von, de, de la, al-, bin, ibn, …
+- [x] `family_parts`: the single family names inside a compound one (Espinoza García → Espinoza, García; Ortega y Gasset → Ortega, Gasset), for Spanish and Portuguese double family names *(added in the session, 2026-12-02)*
+- [x] Tests: round trip of the offsets on accented, ligature and CJK text
 
 ### 5. Word lists (`data/`)
 - [ ] `jargon.txt`: HB, HE, HF, HO, DQM, DCS, DOC, HCAL, ECAL, RPC, CSC, DT, … (ask the team to add to it)
@@ -94,7 +95,7 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [ ] For each person on shift, generate `Variant(form, kind, person_id, fuzzy_ok, short, common_word)`:
   - [ ] both name orders, given names joined or hyphenated, "Family, Given"
   - [ ] initial plus family name, and given name plus initial
-  - [ ] given name alone, and family name alone
+  - [ ] given name alone, and family name alone, and each of its `family_parts` (step 4)
   - [ ] nickname plus family name, nicknames, spellings, aliases (exact)
   - [ ] logins and emails (exact)
 - [ ] Initials only when they are listed as a nickname, never generated
