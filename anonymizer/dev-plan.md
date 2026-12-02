@@ -60,13 +60,13 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] Update the `Anonymized` docstrings to the counter meanings from Q10
 - [x] Update `EXAMPLE` so it matches the replacement tokens
 
-### 2. People (`people.py`)
-- [ ] `Person(id, familyname, givenname, emails, logins, nicknames, spellings, aliases)`
-- [ ] A `PeopleDirectory` protocol with `get(id)`, `ids()` and `refresh()` (the refresh is only an interface for now: Q13)
-- [ ] `YamlPeopleDirectory` loaded from `people.example.yaml`
-- [ ] Overlay loader that merges nicknames, spellings and aliases. **An unknown id stops start-up**, and the error names the file and line.
-- [ ] Track `people.example.yaml` and `people.overlay.example.yaml`, synthetic only
-- [ ] Tests: loading, merging, unknown overlay id, missing fields
+### 2. People (`people.py`) — PR operations-orchestra/anonymizer#3
+- [x] `Person(id, familyname, givenname, emails, logins, nicknames, spellings, aliases)`
+- [x] A `PeopleDirectory` protocol with `get(id)`, `ids()` and `refresh()` (the refresh is only an interface for now: Q13)
+- [x] `YamlPeopleDirectory` loaded from `people.example.yaml`
+- [x] Overlay loader that merges nicknames, spellings and aliases. **An unknown id stops start-up**, and the error names the file and line.
+- [x] Track `people.example.yaml` and `people.overlay.example.yaml`, synthetic only
+- [x] Tests: loading, merging, unknown overlay id, missing fields
 
 ### 3. Shift list (`shiftlist.py`)
 - [ ] Load every `*.yaml` under `$ORCHESTRA_SHIFTLIST` at start-up
@@ -148,7 +148,7 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [ ] Add what we learn to [known limitations](../known-limitations.md)
 
 ### 12. Wrap-up
-- [ ] `graphify update .` (or `/graphify .` if the docs changed)
+- [ ] `graphify update .` (the graph holds code only)
 - [ ] A session record in `dev-log/salvatore/`, linked to the graph report for that date
 - [ ] Check that every step's PR (`feature/anonymizer-step0` … `step11`) is merged into `main`
 
