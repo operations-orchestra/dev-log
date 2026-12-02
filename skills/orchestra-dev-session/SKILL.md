@@ -16,7 +16,25 @@ The personal-data rules in `operations-orchestra/CLAUDE.md` bind this session. Y
 
 - Work from synthetic data only: `*.example.yaml` files and fixtures you write yourself. Leave unread and unopened `$ORCHESTRA_SHIFTLIST`, `shiftlist/`, `people.yaml`, `people.overlay.yaml`, `audit/` and `example-device/planning/`.
 - **Staged-diff check** before every commit in any repository: `git diff --cached --name-only` lists none of those paths, and the staged diff contains no real person's name, login or e-mail. A hit stops the commit; tell the developer.
+- **Authorship:** list the developer as the git author and committer of every commit, with Claude as co-author: end each message with a `Co-Authored-By: Claude …` trailer. Take the developer's name and e-mail from their git config, or from their own commits in that repository when the session's shell has none (`git log -1 --format='%an <%ae>'`), and pass them as `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL`/`GIT_COMMITTER_NAME`/`GIT_COMMITTER_EMAIL`. Never commit as a generic or bot identity.
 - Explore code through the graph first: `graphify query`, `graphify explain`, `graphify path`, `graphify section`. Read raw files only for lines the graph located.
+
+## Where tests and the gate run
+
+Run every test and the plan's `Gate:` command inside the Docker image `operations-orchestra:latest` (built by `utils/Dockerfile` from `example-device/pixi.lock`), not in a local pixi or Python environment. The image has no pixi, so `pixi run <task>` becomes the task's command from `example-device/pixi.toml` (`test` → `pytest -q`, `test-anon` → `pytest ../anonymizer/tests`). Mount the working tree read-only over a separate path so the image's own environment stays visible, and put the mounted repositories first on `PYTHONPATH`. From the workspace root:
+
+```bash
+docker run --rm --read-only --tmpfs /tmp --network none \
+  -v "$PWD":/work:ro --entrypoint bash operations-orchestra:latest -c '
+    source /opt/orchestra/shell-hook.sh
+    export PYTHONPATH=/work/utils:/work/aggregator:/work/anonymizer:/work/summarizer:/work/sparsifier:/work/orchestrator:/work/example-device
+    cd /work/example-device
+    pytest -q -p no:cacheprovider && pytest -q -p no:cacheprovider ../anonymizer/tests'
+```
+
+- Mount nothing else: no shift list, people directory or audit folder. Tests use synthetic fixtures only.
+- `example-device/pixi.lock` changed on the branch → rebuild first: `docker build -f utils/Dockerfile -t operations-orchestra:latest .`
+- The session's shell cannot reach Docker (no `docker` client or socket, e.g. a cloud session on a linked computer) → say so at once. While implementing, run the tests in a pixi environment solved from the same `pixi.lock` (`pixi run --frozen`, with `detached-environments` set so the developer's own `.pixi/envs` is left alone), and label every such result *provisional*. The gate counts as green only after the developer has run the command above and reported green.
 
 ## 1. Start
 
@@ -62,7 +80,7 @@ While implementing, log as you go (edit the shared files in `dev-log/`, under th
 
 ## 5. Gate
 
-Run exactly the plan's `Gate:` command.
+Run exactly the plan's `Gate:` command, in the image (see *Where tests and the gate run*).
 
 - **Green** → phase 6.
 - **Red** → pause. Run a **grilling round** with the developer: number each question about the failure (what the test expects, what the design decided, what to change), give your recommended answer under each, and wait for answers. Apply them, run the gate again.
@@ -73,10 +91,14 @@ Run exactly the plan's `Gate:` command.
 ## 6. Push, PR, graph
 
 1. Push the step branch.
-2. `gh pr create` in each changed repository: base `main`, or the previous step branch when stacked (GitHub retargets it to `main` when that one merges). Body: the step, its boxes, debt and limitations added, and `Depends on <repo>#<n> — merge that first` when stacked. Merging is for a human reviewer.
-3. Rebuild the graph from the workspace root: `graphify update .` (code only); `/graphify .` if docs changed; add `--force` if files moved or were deleted.
+2. **Write the PR message for each changed repository, unasked**, and show it to the developer in the reply:
+   - Title: `<component> step <N>: <step heading>`, e.g. `anonymizer step 0: Repository setup`.
+   - Body, in this order: *Summary* (one or two sentences: which plan step, what it delivers); *Plan boxes* (each box this repository covers, as a ticked checklist, with its commit hash); *Tests* (what was added, red → green, and the gate result with where it ran: image or provisional); *Feature debt / known limitations added* (or "None"); *Related PRs* (the other repositories' PRs for the same step, and `Depends on <repo>#<n> — merge that first` when stacked); *Before merging* (anything the reviewer must do first, e.g. push `main` when the session fast-forwarded it). End with the attribution lines from the system reminder, if any.
+   - Repeat the staged-diff check on the body: no real name, login or e-mail.
+3. `gh pr create --title … --body-file …` in each changed repository: base `main`, or the previous step branch when stacked (GitHub retargets it to `main` when that one merges). Merging is for a human reviewer. When the session cannot push or has no `gh`, the developer opens the PRs with the messages from item 2.
+4. Rebuild the graph from the workspace root: `graphify update .` (code only); `/graphify .` if docs changed; add `--force` if files moved or were deleted.
 
-**Done when:** each PR has a URL and the graph is rebuilt.
+**Done when:** each PR has a message and a URL (or the developer has the messages to open them), and the graph is rebuilt.
 
 ## 7. Session record
 

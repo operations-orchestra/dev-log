@@ -4,7 +4,7 @@
 
 Related: [known limitations](../known-limitations.md) · [feature debt](../feature-debt.md)
 
-Gate: `cd example-device && pixi run test` (step 0 changes it to `cd example-device && pixi run test && pixi run test-anon`)
+Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `operations-orchestra:latest` image: see the `orchestra-dev-session` skill)
 
 ## Decisions (round 1, 2026-12-01)
 
@@ -39,13 +39,13 @@ Gate: `cd example-device && pixi run test` (step 0 changes it to `cd example-dev
 
 ## Steps
 
-### 0. Repository setup
-- [ ] Commit the pending `.gitignore` change on `prototype/synthetic-record`
-- [ ] Merge `prototype/synthetic-record` into `main`; the rest of this step goes on `feature/anonymizer-step0`, and each later step on its own `feature/anonymizer-step<N>`
-- [ ] Add `anonymizer/tests/` with a `conftest.py` that loads only synthetic fixtures
-- [ ] Add a pixi task in `example-device/pixi.toml`: `test-anon = "pytest ../anonymizer/tests"`
-- [ ] Update the `Gate:` line above to also run `pixi run test-anon`
-- [ ] Add `.gitignore` entries for the real files: `shiftlist/`, `people.yaml`, `people.overlay.yaml`, `audit/` (see step 10)
+### 0. Repository setup — PRs operations-orchestra/anonymizer#1, operations-orchestra/example-device#1
+- [x] Commit the pending `.gitignore` change on `prototype/synthetic-record`
+- [x] Merge `prototype/synthetic-record` into `main`; the rest of this step goes on `feature/anonymizer-step0`, and each later step on its own `feature/anonymizer-step<N>`
+- [x] Add `anonymizer/tests/` with a `conftest.py` that loads only synthetic fixtures
+- [x] Add a pixi task in `example-device/pixi.toml`: `test-anon = "pytest ../anonymizer/tests"`
+- [x] Update the `Gate:` line above to also run `pixi run test-anon`
+- [x] Add `.gitignore` entries for the real files: `shiftlist/`, `people.yaml`, `people.overlay.yaml`, `audit/` (see step 10)
 
 ### 1. Types (`anonymizer/__init__.py`, `anonymizer/types.py`)
 - [ ] Delete `RoleDirectory`
