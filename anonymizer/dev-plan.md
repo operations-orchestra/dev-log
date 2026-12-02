@@ -149,9 +149,9 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] Add what we learn to [known limitations](../known-limitations.md)
 
 ### 12. Wrap-up
-- [ ] `graphify update .` (the graph holds code only)
-- [ ] A session record in `dev-log/salvatore/`, linked to the graph report for that date
-- [ ] Check that every step's PR (`feature/anonymizer-step0` … `step11`) is merged into `main`
+- [x] `graphify update .` (the graph holds code only)
+- [x] A session record in `dev-log/salvatore/`, linked to the graph report for that date
+- [x] Check that every step's PR (`feature/anonymizer-step0` … `step11`) is merged into `main`
 
 ## Open questions
 
