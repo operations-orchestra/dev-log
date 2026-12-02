@@ -18,7 +18,7 @@ The same with `--preset small`, and with `--model stub` for Pass 1 alone. New si
 - **`anonymizer.toy` takes the model** (`--model`, default `en_core_web_sm`, `stub` for Pass 1 alone), and its report runs Pass 1 alone next to both passes, listing what the model caught that Pass 1 missed and the false positives only the model made.
 - The directory has six people since step 13 (one on-call expert), so the rota and the stub numbers differ from step 11's.
 
-`en_core_web_trf` is not in the default image (Q40). Its run is **pending**: see *`en_core_web_trf`* below.
+`en_core_web_trf` is not in the default image (Q40): it was run with its packages installed in a scratch folder (see *`en_core_web_trf`* below).
 
 ## Results
 
@@ -28,10 +28,10 @@ Recall and over-redaction are `audit.score()` on the audit sample (seed 0, n 200
 |---|---|---|---|---|---|---|---|---|---|
 | tiny | stub | 51 | 0.830 (44/53) | 0.000 (0/43) | 43 (0) | 1 | 53 | 9 | 0 |
 | tiny | `en_core_web_sm` | 51 | **0.981** (52/53) | **0.038** (2/53) | 53 (10) | 0 | 53 | 1 | 2 |
-| tiny | `en_core_web_trf` | 51 | *pending* | | | | | | |
+| tiny | `en_core_web_trf` | 51 | **1.000** (53/53) | **0.000** (0/52) | 52 (9) | 0 | 53 | 0 | 0 |
 | small | stub | 392 | 0.831 (143/172) | 0.000 (0/142) | 299 (0) | 2 | 359 | 55 | 0 |
 | small | `en_core_web_sm` | 392 | **0.965** (166/172) | **0.088** (16/181) | 369 (70) | 1 | 359 | 11 | 26 |
-| small | `en_core_web_trf` | 392 | *pending* | | | | | | |
+| small | `en_core_web_trf` | 392 | **0.988** (167/169) | **0.012** (2/169) | 353 (54) | 0 | 359 | 3 | 2 |
 
 By kind of mark (every record):
 
@@ -39,10 +39,12 @@ By kind of mark (every record):
 |---|---|---|---|---|---|
 | tiny | stub | 37 / 38 | 0 / 8 | 1 / 1 | 6 / 6 |
 | tiny | `en_core_web_sm` | 38 / 38 | **7 / 8** | 1 / 1 | 6 / 6 |
+| tiny | `en_core_web_trf` | 38 / 38 | **8 / 8** | 1 / 1 | 6 / 6 |
 | small | stub | 225 / 227 | 0 / 53 | 29 / 29 | 50 / 50 |
 | small | `en_core_web_sm` | 226 / 227 | **43 / 53** | 29 / 29 | 50 / 50 |
+| small | `en_core_web_trf` | 227 / 227 | **50 / 53** | 29 / 29 | 50 / 50 |
 
-Speed (small, in the image on the developer's laptop): Pass 1 alone 0.2 ms per record, with `en_core_web_sm` 2.8 ms per record, for texts of 77 characters on average.
+Speed (small, in the image on the developer's laptop, CPU): Pass 1 alone 0.2 ms per record, with `en_core_web_sm` 2.8 ms, with `en_core_web_trf` 26 ms, for texts of 77 characters on average. The audit samples differ by one record (201 and 200) because the sample adds records with unresolved hints.
 
 ## What spaCy catches that Pass 1 missed
 
@@ -50,21 +52,25 @@ Speed (small, in the image on the developer's laptop): Pass 1 alone 0.2 ms per r
 - **Sentence-start hints**: the hints Pass 1 left at the start of a sentence ("Mark confirmed.") are resolved to the person's role when spaCy marks the name (step 16, Q36, Q37). Unresolved hints drop from 2 to 1 (small) and 1 to 0 (tiny).
 - **Phones need no model**: the Pass 1 regex finds all 56 generated numbers.
 
-What it still misses (small, 11): the family name "Doe" alone, 5 times ("Doe confirmed.", "Discussed with Doe."): spaCy does not tag it alone, and Pass 1 holds it as a hint at a sentence start or does not match it off shift, logins of people off shift (`lyu`, `mellis`), the nickname "Mo" (twice), and two typos of off-shift people ("Ingrid Solebrg", "Mohamamd Haddad").
+What `en_core_web_sm` still misses (small, 11): the family name "Doe" alone, 5 times ("Doe confirmed.", "Discussed with Doe."): spaCy does not tag it alone, and Pass 1 holds it as a hint at a sentence start or does not match it off shift, logins of people off shift (`lyu`, `mellis`), the nickname "Mo" (twice), and two typos of off-shift people ("Ingrid Solebrg", "Mohamamd Haddad").
+
+With `en_core_web_trf` only 3 are left (small): the nickname "Mo" twice and the login `lyu`, all of people off shift. It also tags "Doe" alone and the off-shift typos.
 
 ## spaCy's false positives
 
-All 26 (small) are model false positives; Pass 1 alone made none.
+With `en_core_web_sm`, all 26 (small) are model false positives; Pass 1 alone made none.
 
 - **Run numbers: 15 of 26.** "Run 900015" is tagged as a person and becomes `[person]`. The run number is lost, which matters for the summarizer: the phone regex was written so run numbers survive (Q45), and Pass 2 undoes that.
 - **"Module" at the start of a sentence: 6.**
 - **Channel and power-supply names: 5** ("ch04", "ch13", "HOP04-ch07", "LV-HB-01").
 
-Over-redaction in the audit sample is 0.088 (small). The generator's texts are still templates, so this counts only the tagger's own mistakes, not names used as words.
+With `en_core_web_trf` there are only 2: "Masked ch12" and "Masked ch04", a sentence-initial verb taken with a channel name. No run number is touched.
+
+Over-redaction in the audit sample is 0.088 with `sm` and 0.012 with `trf` (small). The generator's texts are still templates, so this counts only the tagger's own mistakes, not names used as words.
 
 ## `en_core_web_trf`
 
-Not run yet. It needs `torch`, `spacy-transformers` and the pipeline, which are not in the default image (Q40). Install them once into a scratch folder `SITE` (network on, no data mounted), then run the toy with network off, `SITE` last on `PYTHONPATH`:
+Run on 2026-12-02. It needs `torch`, `spacy-transformers` and the pipeline, which are not in the default image (Q40). Install them once into a scratch folder `SITE` (network on, no data mounted), then run the toy with network off, `SITE` last on `PYTHONPATH`:
 
 ```bash
 docker run --rm -v "$SITE":/site --entrypoint bash operations-orchestra:latest -c '
@@ -81,12 +87,12 @@ docker run --rm --read-only --tmpfs /tmp --network none -v "$PWD":/work:ro -v "$
   for p in tiny small; do python -m anonymizer.toy /out/$p --people $F/people.example.yaml --overlay $F/people.overlay.example.yaml --model en_core_web_trf --force; done'
 ```
 
-`OUT` holds the `tiny` and `small` toy sets made by `orchestra synth` as above. The results go in the two *pending* rows above.
+`OUT` holds the `tiny` and `small` toy sets made by `orchestra synth` as above. The results are in the tables above. Loading the pipeline prints a `torch.jit.script` deprecation warning from `torch` 2.15; it is harmless.
 
 ## What this means
 
-1. **Pass 2 raises recall from 0.83 to 0.97–0.98**, almost entirely on off-shift names, at about 3 ms per record. The go/no-go recall target is still to be set (Q42).
-2. **Run numbers and detector names are the main cost.** A cheap fix: drop a PERSON span with a digit in it, or one that is a jargon or detector-name pattern (`Run \d+`, `ch\d+`, `LV-…`), before replacement. Logged as feature debt; not built in this step.
-3. **A family name alone that is also a common word is caught by neither pass** when its owner is off shift, or at a sentence start ("Doe will follow up."). Logins and nicknames of people off shift are never caught: spaCy does not know them and Pass 1 matches only people on shift.
+1. **Pass 2 raises recall from 0.83 to 0.97–0.98 with `sm` and 0.99–1.00 with `trf`**, almost entirely on off-shift names. `trf` also cuts over-redaction from 0.04–0.09 to 0–0.01, at about 10 times the cost (26 ms against 2.8 ms per record on CPU), and needs `torch` in the image. The go/no-go recall target is still to be set (Q42); these numbers argue for `trf` as the default once the image can carry it.
+2. **Run numbers and detector names are `sm`'s main cost** (`trf` makes almost none of these mistakes). A cheap fix: drop a PERSON span with a digit in it, or one that is a jargon or detector-name pattern (`Run \d+`, `ch\d+`, `LV-…`), before replacement. Logged as feature debt; not built in this step.
+3. **Logins and nicknames of people off shift are caught by neither pass** with either pipeline: spaCy does not know them and Pass 1 matches only people on shift. A lone common-word family name ("Doe will follow up.") is missed by `sm` but caught by `trf`.
 
 Limitations and debt from this: [known limitations](../known-limitations.md), [feature debt](../feature-debt.md) (entries tagged *anonymizer dev-plan step 17*).

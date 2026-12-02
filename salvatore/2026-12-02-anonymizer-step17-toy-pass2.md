@@ -5,7 +5,7 @@ Salvatore ran step 17 of the anonymizer plan in Claude Code in the developer's o
 - **The generator inserts phone numbers** (example-device). About 15 % of raw records give a random Swiss or French number, in seven spellings, or a 5-digit extension after a cue word. Each is written as an audit mark. Phones draw from their own random stream, so a seed inserts the same names as before.
 - **`anonymizer.toy` takes the Pass 2 model** (`--model`, default `en_core_web_sm`, `stub` for Pass 1 alone). The report now runs Pass 1 alone next to both passes, and lists what the model caught that Pass 1 missed and the false positives only the model made. `Pass1Report` became `ToyReport`.
 - **Results with `en_core_web_sm`** ([report](../anonymizer/2026-12-02-toy-experiment-pass2.md)): audit recall rises from 0.83 to 0.98 (tiny) and 0.97 (small), mostly on off-shift names (0 → 43 of 53 in small). Over-redaction rises from 0 to 0.04 and 0.09. 15 of the 26 false positives in small are run numbers ("Run 900015" → `[person]`). All 56 phone numbers are found by the Pass 1 regex. Pass 2 costs about 2.8 ms per record.
-- **`en_core_web_trf` was not run.** Installing its packages into a scratch folder worked. Running them in the gate image was refused by the session's permission check, so the developer runs it (commands in the report). Boxes 2 and 3 stay open until then.
+- **Results with `en_core_web_trf`**, run after the PRs merged (its packages installed in a scratch folder, network off): recall 1.000 (tiny) and 0.988 (small), over-redaction 0 and 0.012. Off-shift names 50 of 53; only 2 false positives ("Masked ch12"), no run number touched. It costs about 26 ms per record on CPU. The first attempt was refused by the session's permission check; the developer then asked for the run.
 - **Gate green** in the `operations-orchestra:latest` image, run by the session: 123 passed, then 701 passed and 1 skipped.
 - **PRs**: example-device and anonymizer, `feature/anonymizer-step17`.
 
@@ -44,7 +44,7 @@ Salvatore ran step 17 of the anonymizer plan in Claude Code in the developer's o
 ## Feature debt added
 - No recall or over-redaction targets yet (Q42).
 - Pass 2 replaces run numbers and channel names it tags as people.
-- Updated: "Pass 2 is a stub" (the toy runs it since step 17); "`SpacyModel` runs the whole spaCy pipeline" (2.8 ms per record with `sm`).
+- Updated: "Pass 2 is a stub" (the toy runs it since step 17); "`SpacyModel` runs the whole spaCy pipeline" (2.8 ms per record with `sm`, 26 ms with `trf`).
 
 ## Known limitations added
 - Pass 2 is English only (Q40).
@@ -52,7 +52,7 @@ Salvatore ran step 17 of the anonymizer plan in Claude Code in the developer's o
 - Logins, nicknames and lone common-word family names of people off shift are caught by neither pass.
 
 ## Open questions
-- `en_core_web_trf` results: pending the developer's run (boxes 2 and 3).
+None. The `en_core_web_trf` run, pending at first, was done after the PRs merged; boxes 2 and 3 are ticked.
 
 <details><summary>Links and evidence</summary>
 

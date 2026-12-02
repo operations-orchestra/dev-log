@@ -134,7 +134,7 @@ All four options run locally. The span-only contract above applies whichever one
 
 **Proposed:** A, with D as an optional cheap pre-filter later if speed becomes a problem.
 
-**First Pass 2 (decided 2026-12-02, dev-plan Q32):** option **D**, spaCy named-entity recognition (`en_core_web_sm` by default), as the easiest first step. It sits behind the same span contract (`SpanModel`), so option A stays open, especially for the summarizer. On the toy set, Pass 1 + spaCy reaches a recall of 0.97–0.98 and an over-redaction of 0.04–0.09 at about 3 ms per record ([toy experiment, step 17](../anonymizer/2026-12-02-toy-experiment-pass2.md)). The vote below still decides A against D. Item 4 (failure behaviour) is settled: the record is held back (Q16).
+**First Pass 2 (decided 2026-12-02, dev-plan Q32):** option **D**, spaCy named-entity recognition (`en_core_web_sm` by default), as the easiest first step. It sits behind the same span contract (`SpanModel`), so option A stays open, especially for the summarizer. On the toy set, Pass 1 + spaCy reaches a recall of 0.97–0.98 and an over-redaction of 0.04–0.09 at about 3 ms per record with `en_core_web_sm`, and 0.99–1.00 and 0–0.01 at about 26 ms per record with `en_core_web_trf` (CPU) ([toy experiment, step 17](../anonymizer/2026-12-02-toy-experiment-pass2.md)). The vote below still decides A against D. Item 4 (failure behaviour) is settled: the record is held back (Q16).
 
 **The vote should also settle:**
 
