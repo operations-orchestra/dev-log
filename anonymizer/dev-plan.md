@@ -131,15 +131,15 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] When Pass 2 fails or times out, the record is held back (Q16): `anonymize()` raises `Pass2Unavailable` and the caller does not forward the record. Test it with a failing stub.
 - [x] A test marked `@pytest.mark.model`, skipped by default
 
-### 10. Facade and audit (`anonymizer.py`)
-- [ ] `Pass1Anonymizer.anonymize(record) -> Anonymized`: shift lookup → variants → matcher → Pass 1 replacement → Pass 2 (stub) on the rewritten text → Pass 2 replacement → counts (Q22)
-- [ ] Build the variants once per set of people on shift (a cache keyed by a frozenset of ids)
-- [ ] `audit.sample(records, n=200, seed, hint_cap)`: a sample stratified by `source`, plus records with hints up to `hint_cap` (Q17)
-- [ ] `audit.export(sample, dir)`: one JSONL line per record, `{native_id, source, raw, anonymized, marked: [], wrongly_replaced: []}`, written to a git-ignored `audit/` folder (Q18, Q19)
-- [ ] `audit.score(dir)`: **recall** = the fraction of marked occurrences in the raw text covered by a replaced span; **over-redaction** = the fraction of replacements listed as wrong. Only these aggregates are printed.
-- [ ] Wire this into `Anonymizer.audit()`
-- [ ] Tests: the seed gives the same sample, the stratification, scoring on hand-made marks
-- [ ] Tests: synthetic records end to end, and checks that the counts are right
+### 10. Facade and audit (`anonymizer.py`) — PR operations-orchestra/anonymizer#11
+- [x] `Pass1Anonymizer.anonymize(record) -> Anonymized`: shift lookup → variants → matcher → Pass 1 replacement → Pass 2 (stub) on the rewritten text → Pass 2 replacement → counts (Q22)
+- [x] Build the variants once per set of people on shift (a cache keyed by a frozenset of ids)
+- [x] `audit.sample(records, n=200, seed, hint_cap)`: a sample stratified by `source`, plus records with hints up to `hint_cap` (Q17)
+- [x] `audit.export(sample, dir)`: one JSONL line per record, `{native_id, source, raw, anonymized, marked: [], wrongly_replaced: []}`, written to a git-ignored `audit/` folder (Q18, Q19)
+- [x] `audit.score(dir)`: **recall** = the fraction of marked occurrences in the raw text covered by a replaced span; **over-redaction** = the fraction of replacements listed as wrong. Only these aggregates are printed.
+- [x] Wire this into `Anonymizer.audit()`
+- [x] Tests: the seed gives the same sample, the stratification, scoring on hand-made marks
+- [x] Tests: synthetic records end to end, and checks that the counts are right
 
 ### 11. Toy experiment
 - [ ] Generate synthetic records (`orchestra synth`) using names from `people.example.yaml`
