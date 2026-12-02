@@ -116,13 +116,13 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] Two on-shift people match one form: the roles they share, or `[person]` if they share none
 - [x] Tests: every case in the design's test list, plus, with Mark on shift: "The tracker tripped. Mark the run bad." (a hint), "Called Mark about it." (replaced), "MARK" in a heading (a hint), and Mark at the start of a line (a hint)
 
-### 8. Replacement and fields (`replace.py`)
-- [ ] Pass 1: apply its spans right to left on the original text, using the offset map, giving `Pass1Result.text`; map each hint's offsets into that text (Q22)
-- [ ] Pass 2: apply its spans right to left on the rewritten text (Q22)
-- [ ] Tokens: `[role]`, `[r1/r2]`, `[role]'s`, `[person]`, `[email]`
-- [ ] Recursive scan of every string value in `fields` (values only)
-- [ ] `author`: set to `None`, with `author_role` from `on_shift(t_recorded)`. Several roles are joined with `/` (Q21). An author not on shift gets `None`.
-- [ ] Tests: offsets after several replacements, nested fields, an author not on shift
+### 8. Replacement and fields (`replace.py`) — PR operations-orchestra/anonymizer#9
+- [x] Pass 1: apply its spans right to left on the original text, using the offset map, giving `Pass1Result.text`; map each hint's offsets into that text (Q22)
+- [x] Pass 2: apply its spans right to left on the rewritten text (Q22)
+- [x] Tokens: `[role]`, `[r1/r2]`, `[role]'s`, `[person]`, `[email]`
+- [x] Recursive scan of every string value in `fields` (values only)
+- [x] `author`: set to `None`, with `author_role` from `on_shift(t_recorded)`. Several roles are joined with `/` (Q21). An author not on shift gets `None`.
+- [x] Tests: offsets after several replacements, nested fields, an author not on shift
 
 ### 9. Pass 2 interface (`model.py`)
 - [ ] A `SpanModel` protocol: `find(text, hints) -> list[Span]`, where `text` is `Pass1Result.text` and every span indexes it (Q22)
