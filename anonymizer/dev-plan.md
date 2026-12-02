@@ -68,14 +68,14 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] Track `people.example.yaml` and `people.overlay.example.yaml`, synthetic only
 - [x] Tests: loading, merging, unknown overlay id, missing fields
 
-### 3. Shift list (`shiftlist.py`)
-- [ ] Load every `*.yaml` under `$ORCHESTRA_SHIFTLIST` at start-up
-- [ ] Validate each file: `start`, `end`, `timezone` (a valid IANA zone), `start < end`, a crew that is not empty, postings whose `roles` and `people` are not empty, and every id known to the directory. **Any error stops start-up and names the file and line** (from the YAML node marks).
-- [ ] Convert local times to epoch UTC with `zoneinfo`. Intervals are closed `[start, end]`.
-- [ ] `on_shift(t) -> dict[id, tuple[role, ...]]`: the union over every overlapping file, with roles in first-appearance order
-- [ ] `on_shift_any(*ts)`: the union over several instants (Q1, Q6)
-- [ ] Track `shiftlist.example/` with at least two overlapping shifts (a hand-over) and one gap
-- [ ] Tests: hand-over union, gap (nobody on shift), the boundary instants, the same person with different roles in two IOVs, each invalid case
+### 3. Shift list (`shiftlist.py`) — PR operations-orchestra/anonymizer#4
+- [x] Load every `*.yaml` under `$ORCHESTRA_SHIFTLIST` at start-up
+- [x] Validate each file: `start`, `end`, `timezone` (a valid IANA zone), `start < end`, a crew that is not empty, postings whose `roles` and `people` are not empty, and every id known to the directory. **Any error stops start-up and names the file and line** (from the YAML node marks).
+- [x] Convert local times to epoch UTC with `zoneinfo`. Intervals are closed `[start, end]`.
+- [x] `on_shift(t) -> dict[id, tuple[role, ...]]`: the union over every overlapping file, with roles in first-appearance order
+- [x] `on_shift_any(*ts)`: the union over several instants (Q1, Q6)
+- [x] Track `shiftlist.example/` with at least two overlapping shifts (a hand-over) and one gap
+- [x] Tests: hand-over union, gap (nobody on shift), the boundary instants, the same person with different roles in two IOVs, each invalid case
 
 ### 4. Normalisation (`normalise.py`)
 - [ ] NFKC, case-fold, accents stripped (José = Jose)
