@@ -43,7 +43,7 @@ The personal-data rules in `operations-orchestra/CLAUDE.md` bind this session. Y
 - Work from synthetic data only: `*.example.yaml` files and fixtures you write yourself. Leave unread and unopened `$ORCHESTRA_SHIFTLIST`, `shiftlist/`, `people.yaml`, `people.overlay.yaml`, `audit/` and `example-device/planning/`.
 - **Staged-diff check** before every commit in any repository: `git diff --cached --name-only` lists none of those paths, and the staged diff contains no real person's name, login or e-mail. Synthetic addresses on the reserved `example.org`, `example.com` and `example.net` domains are allowed. Any other hit stops the commit; tell the developer.
 - **Authorship:** list the developer as the git author and committer of every commit, with Claude as co-author: end each message with a `Co-Authored-By: Claude …` trailer. Take the developer's name and e-mail from their git config, or from their own commits in that repository when the session's shell has none (`git log -1 --format='%an <%ae>'`), and pass them as `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL`/`GIT_COMMITTER_NAME`/`GIT_COMMITTER_EMAIL`. Never commit as a generic or bot identity.
-- Explore code through the graph first: `graphify query`, `graphify explain`, `graphify path`, `graphify section`. Read raw files only for lines the graph located.
+- Explore code through the graph first: `graphify query`, `graphify explain`, `graphify path`. Read raw files only for lines the graph located. The graph holds code only, so read plans, design docs and records directly.
 
 ## Where tests and the gate run
 
@@ -67,7 +67,7 @@ docker run --rm --read-only --tmpfs /tmp --network none \
 1. Member: `git config --get orchestra.member`. Unset → take the `dev-log/` folder whose name matches the developer's `git config user.name` (first name, lower case, e.g. `salvatore`). Say which one you used in the summary, and give the developer `git config --global orchestra.member <name>`. No folder matches → ask (the one question allowed here).
 2. Layout: every repository the plan touches, plus `dev-log/`, exists under the workspace root. Missing → stop and say which.
 3. `git pull` in every repository under the workspace root.
-4. Graph: `graphify-out/graph.json` missing → run `/graphify .` once (LLM cost; say so first).
+4. Graph: `graphify-out/graph.json` missing → build it with `graphify update .` (code only, no LLM cost).
 
 **Done when:** member known, repositories present and pulled, graph present.
 
@@ -116,7 +116,7 @@ Then run exactly the plan's `Gate:` command, in the image (see *Where tests and 
 
 ## 5. Graph, plan, record, summary (all local)
 
-1. Rebuild the graph from the workspace root, **code-only**: `graphify update .` (add `--force` if files moved or were deleted). Run `/graphify .` only when the developer asks for it.
+1. Rebuild the graph from the workspace root: `graphify update .` (add `--force` if files moved or were deleted). The graph holds **code only**: `.graphifyignore` keeps out docs, data and config. Never run `/graphify .`, which extracts docs with an LLM.
 2. Copy `graphify-out/GRAPH_REPORT.md` to `dev-log/<member>/YYYY-MM-DD-graph-report.md` (overwrite if present), and check it names nothing from private or uncommitted material.
 3. Gate green → tick the step's boxes in the plan. The PR reference in the step heading is added in phase 7, once the PR exists.
 4. Draft the session record `dev-log/<member>/YYYY-MM-DD-<component>-step<N>-<slug>.md` in the format of the newest record in `dev-log/<member>/` (or any member's, if it is the first): title `# <Member>: <topic>`, the human-decisions table, the AI-decisions table, minor details, and *Links and evidence* in a `<details>` block, with `- graph → [YYYY-MM-DD-graph-report.md](YYYY-MM-DD-graph-report.md)`. Add these sections: **Goal** (plan + step), **Feature debt added**, **Known limitations added**. *Open questions* carries every grilling decision still unsettled and any red tests. Use `PR → (opened on approval)` as a placeholder.

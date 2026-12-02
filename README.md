@@ -23,7 +23,7 @@ Every development session implements one step of a component's plan (`dev-log/<c
    ```
    utils/scripts/install-tools.sh
    ```
-   Both scripts are safe to re-run. Then build the graph once: open Claude Code in `operations-orchestra/` and run `/graphify .`.
+   Both scripts are safe to re-run. Then build the graph once, from `operations-orchestra/`: `graphify update .`. The graph holds code only; docs, data and config are kept out by `.graphifyignore`.
 3. Tell the skill which folder here is yours:
    ```
    git config --global orchestra.member <your-folder-name>   # e.g. salvatore
