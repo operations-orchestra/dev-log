@@ -104,17 +104,17 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] `common_word` = the form is in the jargon or English list (used by O1)
 - [x] Tests: the variant sets for Li Hua Yu, Mohammad (with Mo), and a particle name (van der Berg)
 
-### 7. Matcher (`matcher.py`)
-- [ ] Exact multi-token matching on normalised text, via a single compiled regex or an Aho–Corasick automaton
-- [ ] Whole-word, case-sensitive matching for short names
-- [ ] Per-token fuzzy matching with `rapidfuzz.distance.DamerauLevenshtein`: distance ≤ 1 for 5–7 characters, ≤ 2 for 8 or more
-- [ ] A fuzzy hit that is a common or jargon word → a hint (`reason=ambiguous-word`), not replaced
-- [ ] An exact single-token hit that is a common word (Q15): replaced when capitalised mid-sentence; a hint at the start of a sentence or line, or in all caps
-- [ ] Email regex for any address → `[email]`
-- [ ] Possessives: `'s`, `’s`, and a bare `'` after s
-- [ ] Overlap resolution: the longest match, then the leftmost (Q7). The losers become hints.
-- [ ] Two on-shift people match one form: the roles they share, or `[person]` if they share none
-- [ ] Tests: every case in the design's test list, plus, with Mark on shift: "The tracker tripped. Mark the run bad." (a hint), "Called Mark about it." (replaced), "MARK" in a heading (a hint), and Mark at the start of a line (a hint)
+### 7. Matcher (`matcher.py`) — PR operations-orchestra/anonymizer#8
+- [x] Exact multi-token matching on normalised text, via a single compiled regex or an Aho–Corasick automaton
+- [x] Whole-word, case-sensitive matching for short names
+- [x] Per-token fuzzy matching with `rapidfuzz.distance.DamerauLevenshtein`: distance ≤ 1 for 5–7 characters, ≤ 2 for 8 or more
+- [x] A fuzzy hit that is a common or jargon word → a hint (`reason=ambiguous-word`), not replaced
+- [x] An exact single-token hit that is a common word (Q15): replaced when capitalised mid-sentence; a hint at the start of a sentence or line, or in all caps
+- [x] Email regex for any address → `[email]`
+- [x] Possessives: `'s`, `’s`, and a bare `'` after s
+- [x] Overlap resolution: the longest match, then the leftmost (Q7). The losers become hints.
+- [x] Two on-shift people match one form: the roles they share, or `[person]` if they share none
+- [x] Tests: every case in the design's test list, plus, with Mark on shift: "The tracker tripped. Mark the run bad." (a hint), "Called Mark about it." (replaced), "MARK" in a heading (a hint), and Mark at the start of a line (a hint)
 
 ### 8. Replacement and fields (`replace.py`)
 - [ ] Pass 1: apply its spans right to left on the original text, using the offset map, giving `Pass1Result.text`; map each hint's offsets into that text (Q22)
