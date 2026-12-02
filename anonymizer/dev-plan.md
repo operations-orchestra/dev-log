@@ -124,12 +124,12 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] `author`: set to `None`, with `author_role` from `on_shift(t_recorded)`. Several roles are joined with `/` (Q21). An author not on shift gets `None`.
 - [x] Tests: offsets after several replacements, nested fields, an author not on shift
 
-### 9. Pass 2 interface (`model.py`)
-- [ ] A `SpanModel` protocol: `find(text, hints) -> list[Span]`, where `text` is `Pass1Result.text` and every span indexes it (Q22)
-- [ ] `StubModel` that returns `[]`
-- [ ] **An endpoint check**: refuse any endpoint that is not loopback, RFC 1918, or on an allowlisted internal network. Test it with hosted URLs (api.anthropic.com, api.openai.com).
-- [ ] When Pass 2 fails or times out, the record is held back (Q16): `anonymize()` raises `Pass2Unavailable` and the caller does not forward the record. Test it with a failing stub.
-- [ ] A test marked `@pytest.mark.model`, skipped by default
+### 9. Pass 2 interface (`model.py`) — PR operations-orchestra/anonymizer#10
+- [x] A `SpanModel` protocol: `find(text, hints) -> list[Span]`, where `text` is `Pass1Result.text` and every span indexes it (Q22)
+- [x] `StubModel` that returns `[]`
+- [x] **An endpoint check**: refuse any endpoint that is not loopback, RFC 1918, or on an allowlisted internal network. Test it with hosted URLs (api.anthropic.com, api.openai.com).
+- [x] When Pass 2 fails or times out, the record is held back (Q16): `anonymize()` raises `Pass2Unavailable` and the caller does not forward the record. Test it with a failing stub.
+- [x] A test marked `@pytest.mark.model`, skipped by default
 
 ### 10. Facade and audit (`anonymizer.py`)
 - [ ] `Pass1Anonymizer.anonymize(record) -> Anonymized`: shift lookup → variants → matcher → Pass 1 replacement → Pass 2 (stub) on the rewritten text → Pass 2 replacement → counts (Q22)
