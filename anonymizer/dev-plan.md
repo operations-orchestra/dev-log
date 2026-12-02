@@ -91,18 +91,18 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] `common_en.txt`: a frozen English list, with its source and license written in the file header
 - [x] A loader that returns a single `frozenset` of normalised forms
 
-### 6. Variants (`variants.py`)
-- [ ] For each person on shift, generate `Variant(form, kind, person_id, fuzzy_ok, short, common_word)`:
-  - [ ] both name orders, given names joined or hyphenated, "Family, Given"
-  - [ ] initial plus family name, and given name plus initial
-  - [ ] given name alone, and family name alone, and each of its `family_parts` (step 4)
-  - [ ] nickname plus family name, nicknames, spellings, aliases (exact)
-  - [ ] logins and emails (exact)
-- [ ] Initials only when they are listed as a nickname, never generated
-- [ ] `short` = 3 characters or fewer, so whole word only, capitalisation as in the directory, never fuzzy
-- [ ] `fuzzy_ok` = a given or family token of 5 or more characters (Q4)
-- [ ] `common_word` = the form is in the jargon or English list (used by O1)
-- [ ] Tests: the variant sets for Li Hua Yu, Mohammad (with Mo), and a particle name (van der Berg)
+### 6. Variants (`variants.py`) — PR operations-orchestra/anonymizer#7
+- [x] For each person on shift, generate `Variant(form, kind, person_id, fuzzy_ok, short, common_word)`:
+  - [x] both name orders, given names joined or hyphenated, "Family, Given"
+  - [x] initial plus family name, and given name plus initial
+  - [x] given name alone, and family name alone, and each of its `family_parts` (step 4)
+  - [x] nickname plus family name, nicknames, spellings, aliases (exact)
+  - [x] logins and emails (exact)
+- [x] Initials only when they are listed as a nickname, never generated
+- [x] `short` = 3 characters or fewer, so whole word only, capitalisation as in the directory, never fuzzy
+- [x] `fuzzy_ok` = a given or family token of 5 or more characters (Q4)
+- [x] `common_word` = the form is in the jargon or English list (used by O1)
+- [x] Tests: the variant sets for Li Hua Yu, Mohammad (with Mo), and a particle name (van der Berg)
 
 ### 7. Matcher (`matcher.py`)
 - [ ] Exact multi-token matching on normalised text, via a single compiled regex or an Aho–Corasick automaton
