@@ -220,12 +220,12 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 - [x] Resolve a hint only where a PERSON span overlaps it, and give that span the hint's `person_ids` (Q36, Q37)
 - [x] Tests: `Mark [Shift leader]` → `[person] [Shift leader]`, a span entirely inside a token, a hint resolved to a role, a hint left unresolved and counted, counters after clipping
 
-### 17. Toy experiment with Pass 2
-- [ ] The generator also inserts phone numbers and writes them as audit marks
-- [ ] Run `audit()` and the Pass 1 + Pass 2 report with `en_core_web_sm` and with `en_core_web_trf` (`trf` for the experiment only, not the default image) (Q40)
-- [ ] Report: recall, over-redaction, what spaCy catches that Pass 1 missed (off-shift names, sentence-start hints), and its false positives
-- [ ] [Feature debt](../feature-debt.md): recall and over-redaction targets still to tune (Q42); [known limitations](../known-limitations.md): English only (Q40)
-- [ ] Design doc: the open section records option D as the first Pass 2, option A still open (Q32)
+### 17. Toy experiment with Pass 2 — PRs operations-orchestra/anonymizer#18, operations-orchestra/example-device#7
+- [x] The generator also inserts phone numbers and writes them as audit marks
+- [ ] Run `audit()` and the Pass 1 + Pass 2 report with `en_core_web_sm` and with `en_core_web_trf` (`trf` for the experiment only, not the default image) (Q40) *(`en_core_web_sm` done 2026-12-02; `en_core_web_trf` pending: its packages are not in the image)*
+- [ ] Report: recall, over-redaction, what spaCy catches that Pass 1 missed (off-shift names, sentence-start hints), and its false positives ([toy experiment with Pass 2](2026-12-02-toy-experiment-pass2.md); `trf` rows pending)
+- [x] [Feature debt](../feature-debt.md): recall and over-redaction targets still to tune (Q42); [known limitations](../known-limitations.md): English only (Q40)
+- [x] Design doc: the open section records option D as the first Pass 2, option A still open (Q32)
 
 ### 18. Wrap-up
 - [ ] `graphify update .`, a session record and the graph report for that date
