@@ -37,7 +37,7 @@ Every development session implements one step of a component's plan (`dev-log/<c
 
 ### Each session
 
-Start a fresh session in `operations-orchestra/`, run `/orchestra:orchestra-dev-session`, and name the component. The skill proposes the next unticked step and waits for your OK. Nobody claims steps: if the step's branch already exists on GitHub, the skill warns you.
+Start a fresh session in `operations-orchestra/` and say "Start step N in plan <component>" (or run `/orchestra:orchestra-dev-session <component> step N`). The session implements the step test-first, runs the gate, rebuilds the graph, ticks the plan and drafts the session record and PR messages, all locally. Then it shows you one summary and asks whether to push. On your okay it pushes, opens the PRs and commits the record to dev-log. A human merges. It stops earlier only for a red gate, a staged-diff hit, or a step whose branch already exists on GitHub (nobody claims steps, so that is how you learn someone else is on it).
 
 ### Rules the plans must follow
 
