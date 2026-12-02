@@ -228,8 +228,8 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 - [x] Design doc: the open section records option D as the first Pass 2, option A still open (Q32)
 
 ### 18. Wrap-up
-- [ ] `graphify update .`, a session record and the graph report for that date
-- [ ] Check that every step's PR is merged into `main`
+- [x] `graphify update .`, a session record and the graph report for that date
+- [x] Check that every step's PR is merged into `main`
 
 ## Open questions
 
