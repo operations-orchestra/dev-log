@@ -10,6 +10,12 @@ One session = one numbered step of one `dev-log/<component>/dev-plan.md`. Each p
 
 Paths are relative to the workspace root `operations-orchestra/`, which holds every repository side by side (`dev-log/`, `anonymizer/`, `utils/`, `example-device/`, …). Run git, graphify and the gate wherever that checkout lives: the developer's own shell, or the shell on their linked computer.
 
+## Where to run the session (recommendation)
+
+Run the session in **Claude Code in the developer's own terminal**, from the workspace root. That shell already has what the skill needs: Docker for the gate, SSH to GitHub, `gh`, the developer's git identity, pixi and graphify. Every phase then runs end to end; the developer only approves the step and the record.
+
+Other setups work, but with manual steps. A cloud session linked to the computer, for example, runs in a shell without Docker, SSH or `gh`: the developer runs the gate, pushes and opens the PRs. When the session starts in such a shell, say so in the first reply, list the phases the developer will do by hand, and recommend restarting in Claude Code in their terminal. Then carry on if they prefer.
+
 ## Guardrails (every phase)
 
 The personal-data rules in `operations-orchestra/CLAUDE.md` bind this session. You are a hosted model, so in practice:
