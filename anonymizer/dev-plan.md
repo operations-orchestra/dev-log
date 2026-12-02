@@ -37,6 +37,12 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 | Q20 | Audit in toy experiments | The synthetic generator writes the names it inserted as marks, in the same JSONL format, so `audit()` runs unchanged. Human review starts with real records. |
 | Q21 | Author token with several roles | The roles are joined with `/`, the same rule as in the text (Q6). |
 
+## Decisions (round 3, 2026-12-02)
+
+| # | Topic | Decision |
+|---|---|---|
+| Q22 | What text Pass 2 reads | **Pass 1's rewritten text** (`Pass1Result.text`), never the original, so names Pass 1 replaced never reach the model. Pass 1 replaces first, then Pass 2 runs. `Pass1Result.replaced` indexes the original text; `Pass1Result.hints` and Pass 2's spans index the rewritten text. Pass 2's spans are applied to the rewritten text. |
+
 ## Steps
 
 ### 0. Repository setup — PRs operations-orchestra/anonymizer#1, operations-orchestra/example-device#1
@@ -110,21 +116,22 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [ ] Tests: every case in the design's test list, plus, with Mark on shift: "The tracker tripped. Mark the run bad." (a hint), "Called Mark about it." (replaced), "MARK" in a heading (a hint), and Mark at the start of a line (a hint)
 
 ### 8. Replacement and fields (`replace.py`)
-- [ ] Apply spans right to left on the original text, using the offset map
+- [ ] Pass 1: apply its spans right to left on the original text, using the offset map, giving `Pass1Result.text`; map each hint's offsets into that text (Q22)
+- [ ] Pass 2: apply its spans right to left on the rewritten text (Q22)
 - [ ] Tokens: `[role]`, `[r1/r2]`, `[role]'s`, `[person]`, `[email]`
 - [ ] Recursive scan of every string value in `fields` (values only)
 - [ ] `author`: set to `None`, with `author_role` from `on_shift(t_recorded)`. Several roles are joined with `/` (Q21). An author not on shift gets `None`.
 - [ ] Tests: offsets after several replacements, nested fields, an author not on shift
 
 ### 9. Pass 2 interface (`model.py`)
-- [ ] A `SpanModel` protocol: `find(text, hints) -> list[Span]`
+- [ ] A `SpanModel` protocol: `find(text, hints) -> list[Span]`, where `text` is `Pass1Result.text` and every span indexes it (Q22)
 - [ ] `StubModel` that returns `[]`
 - [ ] **An endpoint check**: refuse any endpoint that is not loopback, RFC 1918, or on an allowlisted internal network. Test it with hosted URLs (api.anthropic.com, api.openai.com).
 - [ ] When Pass 2 fails or times out, the record is held back (Q16): `anonymize()` raises `Pass2Unavailable` and the caller does not forward the record. Test it with a failing stub.
 - [ ] A test marked `@pytest.mark.model`, skipped by default
 
 ### 10. Facade and audit (`anonymizer.py`)
-- [ ] `Pass1Anonymizer.anonymize(record) -> Anonymized`: shift lookup → variants → matcher → Pass 2 (stub) → replacement → counts
+- [ ] `Pass1Anonymizer.anonymize(record) -> Anonymized`: shift lookup → variants → matcher → Pass 1 replacement → Pass 2 (stub) on the rewritten text → Pass 2 replacement → counts (Q22)
 - [ ] Build the variants once per set of people on shift (a cache keyed by a frozenset of ids)
 - [ ] `audit.sample(records, n=200, seed, hint_cap)`: a sample stratified by `source`, plus records with hints up to `hint_cap` (Q17)
 - [ ] `audit.export(sample, dir)`: one JSONL line per record, `{native_id, source, raw, anonymized, marked: [], wrongly_replaced: []}`, written to a git-ignored `audit/` folder (Q18, Q19)

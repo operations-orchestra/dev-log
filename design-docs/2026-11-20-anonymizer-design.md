@@ -83,7 +83,8 @@ crew:                                  # list of postings
 
 ## Pass 2: model contract (decided)
 
-- **When it runs:** on every record that has text, after pass 1. It receives pass 1's uncertain spans as hints.
+- **When it runs:** on every record that has text, after pass 1. It receives pass 1's uncertain spans as hints, with offsets in the text it reads.
+- **What it reads:** pass 1's rewritten text, never the original, so names pass 1 replaced never reach the model (decided 2026-12-02, dev-plan Q22).
 - **What it handles:** context. In "HB turned off the HO", HB is a person and HO is the detector.
 - **What it returns:** spans only, as JSON listing the exact substrings and their kind (name, initials, email, login). The code does the replacement; the model never rewrites text.
 - **How spans are replaced:** a span becomes `[person]`, unless pass 1 can link it to someone on shift, in which case it gets their role.
