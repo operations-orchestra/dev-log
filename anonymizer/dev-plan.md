@@ -207,13 +207,13 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 - [x] The countries are a setting, default Switzerland; France one setting away (Q45)
 - [x] Tests: Swiss and French numbers in several spellings, an extension after each cue word, a bare extension left alone, run and fill numbers and timestamps left alone, a phone number inside `fields`
 
-### 15. `SpacyModel` (`model.py`)
-- [ ] Remove `text-anonymizer` from `example-device/pixi.toml` and `pixi.lock`, and from the import check in `utils/Dockerfile`; spaCy and `en_core_web_sm` stay (Q33)
-- [ ] `SpacyModel(model="en_core_web_sm")`, a `SpanModel`: loads the model once when built and fails start-up if it does not load (Q40, Q41)
-- [ ] PERSON entities become `Span(kind="name", reason="model")`; spans whose text is in `jargon.txt` are dropped (Q35, Q39)
-- [ ] The anonymizer takes the model as a setting; `StubModel` stays for tests
-- [ ] The `@pytest.mark.model` test and the `span_model` fixture run against `SpacyModel` (pays back the feature-debt entry)
-- [ ] Tests: names mid-sentence and at a sentence start, a jargon term tagged as a person, a model that fails to load, an exception on one record → `Pass2Unavailable`
+### 15. `SpacyModel` (`model.py`) — PRs operations-orchestra/anonymizer#16, operations-orchestra/example-device#6, operations-orchestra/utils#4
+- [x] Remove `text-anonymizer` from `example-device/pixi.toml` and `pixi.lock`, and from the import check in `utils/Dockerfile`; spaCy and `en_core_web_sm` stay (Q33)
+- [x] `SpacyModel(model="en_core_web_sm")`, a `SpanModel`: loads the model once when built and fails start-up if it does not load (Q40, Q41)
+- [x] PERSON entities become `Span(kind="name", reason="model")`; spans whose text is in `jargon.txt` are dropped (Q35, Q39)
+- [x] The anonymizer takes the model as a setting; `StubModel` stays for tests
+- [x] The `@pytest.mark.model` test and the `span_model` fixture run against `SpacyModel` (pays back the feature-debt entry)
+- [x] Tests: names mid-sentence and at a sentence start, a jargon term tagged as a person, a model that fails to load, an exception on one record → `Pass2Unavailable`
 
 ### 16. Combining with Pass 1 (`replace.py`, `anonymizer.py`)
 - [ ] Clip model spans to the text outside Pass 1 tokens; drop spans inside a token (Q38); update [known limitations](../known-limitations.md)
