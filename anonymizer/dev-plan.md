@@ -47,12 +47,12 @@ Gate: `cd example-device && pixi run test && pixi run test-anon` (run in the `op
 - [x] Update the `Gate:` line above to also run `pixi run test-anon`
 - [x] Add `.gitignore` entries for the real files: `shiftlist/`, `people.yaml`, `people.overlay.yaml`, `audit/` (see step 10)
 
-### 1. Types (`anonymizer/__init__.py`, `anonymizer/types.py`)
-- [ ] Delete `RoleDirectory`
-- [ ] Add a frozen `Span(start, end, text, kind, reason, person_ids)`, where `kind` ∈ {name, initials, email, login} and `reason` ∈ {exact, fuzzy, ambiguous-word, short, shared-name, …}
-- [ ] Add a frozen `Pass1Result(text, replaced, hints)`
-- [ ] Update the `Anonymized` docstrings to the counter meanings from Q10
-- [ ] Update `EXAMPLE` so it matches the replacement tokens
+### 1. Types (`anonymizer/__init__.py`, `anonymizer/types.py`) — PR operations-orchestra/anonymizer#2
+- [x] Delete `RoleDirectory`
+- [x] Add a frozen `Span(start, end, text, kind, reason, person_ids)`, where `kind` ∈ {name, initials, email, login} and `reason` ∈ {exact, fuzzy, ambiguous-word, short, shared-name, …}
+- [x] Add a frozen `Pass1Result(text, replaced, hints)`
+- [x] Update the `Anonymized` docstrings to the counter meanings from Q10
+- [x] Update `EXAMPLE` so it matches the replacement tokens
 
 ### 2. People (`people.py`)
 - [ ] `Person(id, familyname, givenname, emails, logins, nicknames, spellings, aliases)`

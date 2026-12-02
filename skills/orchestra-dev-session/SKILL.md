@@ -10,6 +10,19 @@ One session = one numbered step of one `dev-log/<component>/dev-plan.md`. Each p
 
 Paths are relative to the workspace root `operations-orchestra/`, which holds every repository side by side (`dev-log/`, `anonymizer/`, `utils/`, `example-device/`, …). Run git, graphify and the gate wherever that checkout lives: the developer's own shell, or the shell on their linked computer.
 
+## Install and start
+
+The skill ships as the `orchestra` plugin in the `dev-log/` repository (`.claude-plugin/marketplace.json` names the marketplace `operations-orchestra`). Install it once per machine, from Claude Code:
+
+```
+/plugin marketplace add <workspace root>/dev-log
+/plugin install orchestra@operations-orchestra
+```
+
+Then `/reload-plugins` (or restart Claude Code). The skill is set to `disable-model-invocation`, so Claude cannot start it: the developer types it, naming the component and step, e.g. `/orchestra:orchestra-dev-session anonymizer step 1 (Types)`. A session told to "run the dev session" asks the developer to type that line.
+
+Member: `git config --global orchestra.member <name>` (phase 1 asks when it is unset).
+
 ## Where to run the session (recommendation)
 
 Run the session in **Claude Code in the developer's own terminal**, from the workspace root. That shell already has what the skill needs: Docker for the gate, SSH to GitHub, `gh`, the developer's git identity, pixi and graphify. Every phase then runs end to end; the developer only approves the step and the record.
