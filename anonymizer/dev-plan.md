@@ -269,15 +269,15 @@ The open items after step 19 were reviewed: the round 6 decisions that were neve
 - [x] Record [`dev-log/anonymizer/2026-12-03-llm-probe.md`](2026-12-03-llm-probe.md) with the results, and settle L4 and the design doc's open questions that the results answer
 - [x] `graphify update .`, a session record and the graph report for that date
 
-### 20. Wire the hint referee into Pass 2 (`anonymizer.py`, `replace.py`, `referee.py`) (Q56, Q58)
-- [ ] The anonymizer takes a **span finder** and a **referee** as settings, next to each other; `StubModel` and `FixedReferee` stay for tests
-- [ ] `replace.pass2`: a hint overlapped by a finder span is resolved as now (Q37); **every other hint goes to the referee** with its candidate person; `person` → replaced by the role token, `word` → left. Q36's "left in the text" is gone
-- [ ] A referee failure, or a broken answer, raises `Pass2Unavailable`: the record is held back (Q16)
-- [ ] `LlamaReferee`: a short request timeout (a setting), one retry, and a **health check at start-up** that fails start-up if the server or model does not answer; the endpoint still goes through `check_endpoint()`
-- [ ] A hard deadline on Pass 2 calls, so a client that hangs without raising holds the record back (pays back "Pass 2 timeouts are the model client's job")
-- [ ] L6: a listed nickname that is jargon (`HB`) reaches the referee as a hint
-- [ ] Tests: a referee answering `person` and `word`; a hint under a finder span never sent to the referee; a failing, slow and hanging referee each hold the record back; the start-up health check; `HB` as Hugo Brandt and as the HCAL barrel with a stub referee; the counters
-- [ ] [Feature debt](../feature-debt.md): pay back "the hint referee is built but not used", "`LlamaReferee` makes one attempt", "Pass 2 timeouts"
+### 20. Wire the hint referee into Pass 2 (`anonymizer.py`, `replace.py`, `referee.py`) (Q56, Q58) — PR operations-orchestra/anonymizer#21
+- [x] The anonymizer takes a **span finder** and a **referee** as settings, next to each other; `StubModel` and `FixedReferee` stay for tests
+- [x] `replace.pass2`: a hint overlapped by a finder span is resolved as now (Q37); **every other hint goes to the referee** with its candidate person; `person` → replaced by the role token, `word` → left. Q36's "left in the text" is gone
+- [x] A referee failure, or a broken answer, raises `Pass2Unavailable`: the record is held back (Q16)
+- [x] `LlamaReferee`: a short request timeout (a setting), one retry, and a **health check at start-up** that fails start-up if the server or model does not answer; the endpoint still goes through `check_endpoint()`
+- [x] A hard deadline on Pass 2 calls, so a client that hangs without raising holds the record back (pays back "Pass 2 timeouts are the model client's job")
+- [x] L6: a listed nickname that is jargon (`HB`) reaches the referee as a hint
+- [x] Tests: a referee answering `person` and `word`; a hint under a finder span never sent to the referee; a failing, slow and hanging referee each hold the record back; the start-up health check; `HB` as Hugo Brandt and as the HCAL barrel with a stub referee; the counters
+- [x] [Feature debt](../feature-debt.md): pay back "the hint referee is built but not used", "`LlamaReferee` makes one attempt", "Pass 2 timeouts"
 
 ### 21. The `trf` setup (`model.py`, `example-device/pixi.toml`, `utils/Dockerfile`) (Q53)
 - [ ] `SpacyModel` defaults to `en_core_web_trf`; `en_core_web_sm` stays a setting
