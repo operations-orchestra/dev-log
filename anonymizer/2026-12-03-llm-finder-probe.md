@@ -58,11 +58,11 @@ Per group, people caught (words kept where the group has words):
 
 ## What it settles
 
-- **Q55 (proposed, to confirm): Q47 stays dropped.** The expert list would only help with **family names of experts**, and Qwen3-8B caught every lone family name in a sentence (9/9, `trf` 8/9). Its misses are bare one-word field values and logins, which an expert list of family names would not fix. Revisit after step 27 if the toy benchmark shows leaks of lone family names.
+- **Q55: Q47 stays dropped** (confirmed 2026-12-03, Q62). The expert list would only help with **family names of experts**, and Qwen3-8B caught every lone family name in a sentence (9/9, `trf` 8/9). Its misses are bare one-word field values and logins, which an expert list of family names would not fix. Revisit after step 27 if the toy benchmark shows leaks of lone family names.
 - **An LLM call per record fits the time budget** on the laptop, GPU or CPU (above), with one call per string.
-- **Step 23 goes ahead**, as the plan says, with two changes proposed for it (*decisions to confirm*): a **case-insensitive second look** for a returned name not found as written, still whole word; and **a combined finder** (spans from both Qwen and `trf`) as a setup to measure in step 27, since they miss different people.
+- **Step 23 goes ahead**, as the plan says, with two changes, confirmed on 2026-12-03 (Q63, Q64): a **case-insensitive second look** for a returned name not found as written, still whole word; and **a combined finder** (spans from both Qwen and `trf`) as a setup to measure in step 27, since they miss different people.
 
-Still open: the digit filter against logins with a digit (`jdoe2`); a bigger probe set (60 texts, written for this step); production hardware.
+Settled: logins with a digit are left alone, since logins should never show up in an entry (Q65). Still open: a bigger probe set (60 texts, written for this step); production hardware.
 
 ## Reproduce
 

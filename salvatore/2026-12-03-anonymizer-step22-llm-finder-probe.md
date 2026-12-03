@@ -58,10 +58,13 @@ Salvatore started step 22 in Claude Code in the developer's own terminal. The re
 - Pass 2 never finds a login that holds a digit (`jdoe2`): the step 21 digit filter drops it from every finder.
 
 ## Open questions
-- **Q55:** confirm that Q47 stays dropped.
-- **Step 23:** add the case-insensitive second look? Measure a combined Qwen + `trf` finder in step 27?
-- **Slides:** re-score the 64 examples with the current `trf` setup now, or wait for step 27? `anonymizer/README.md` also still names `en_core_web_sm` as the Pass 2 model.
-- **Logins with a digit:** keep the digit filter as is, or exempt a lower-case word with letters before its digits (`jdoe2`), at the risk of `ch13`-like names?
+
+Settled by Salvatore on 2026-12-03, after the PR was merged (dev-plan round 8):
+- **Q55 / Q62:** Q47 is dropped.
+- **Q63:** the case-insensitive second look goes into step 23.
+- **Q64:** a combined Qwen + `trf` finder becomes a setup in step 23, measured in step 27.
+- **Q65:** logins with a digit are left alone; logins should never show up in an entry.
+- **Slides:** the examples were re-scored with today's setups (`trf` 61/64, Qwen3-8B 57/64, both finders 58/64), and the README updated: [operations-orchestra/anonymizer#24](https://github.com/operations-orchestra/anonymizer/pull/24).
 
 <details><summary>Links and evidence</summary>
 

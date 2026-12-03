@@ -100,13 +100,24 @@ The open items after step 19 were reviewed: the round 6 decisions that were neve
 |---|---|---|
 | Q53 | Pass 2 baseline | **Qwen3-8B** (Q4_K_M, `llama-server`, L2) does **both** parts of Pass 2: it **finds names** Pass 1 never flagged (span finder) and **referees** Pass 1's hints. Supersedes L1 (referee only). The non-LLM path is **`en_core_web_trf`** as finder plus the tag referee (Q48), and it is the default `SpacyModel` (supersedes Q40's `sm` default; `sm` stays a setting). The two are the **benchmark setups**, `qwen` and `trf`. Nothing more is fixed for `trf`'s own weaknesses. |
 | Q54 | The LLM span finder | New, so it is **probed first** (step 22), as the referee was (L5). Like every Pass 2 part, it reads **only Pass 1's rewritten text** (Q22, Q34), never the raw record: the names Pass 1 replaced are already role tokens. The model returns the names as written and the code finds them in that text, so it cannot invent offsets. Pass 1's output of **every** record is read, not only records with hints, since a name Pass 1 does not know leaves no hint: the probe measures whether that fits the time budget. |
-| Q55 | Q47 (a lone family name, an off-duty expert) | **Not built.** Left to the Qwen span finder; the step 22 probe measures it with lone family names (`Smith`, `Doe`), off-shift logins and nicknames. The global expert list comes back only if the probe shows Qwen misses them. Round 6's open questions on the expert list are dropped with it. **Step 22 probe (proposed, to confirm):** Q47 stays dropped; Qwen3-8B caught 9/9 lone family names in sentences ([finder probe](2026-12-03-llm-finder-probe.md)). |
+| Q55 | Q47 (a lone family name, an off-duty expert) | **Not built.** Left to the Qwen span finder; the step 22 probe measures it with lone family names (`Smith`, `Doe`), off-shift logins and nicknames. The global expert list comes back only if the probe shows Qwen misses them. Round 6's open questions on the expert list are dropped with it. **Confirmed 2026-12-03 after the step 22 probe (Q62):** Q47 stays dropped; Qwen3-8B caught 9/9 lone family names in sentences ([finder probe](2026-12-03-llm-finder-probe.md)). |
 | Q56 | Q48 and Q36 | In the `qwen` setup the LLM referee decides every hint, so Q48 is not needed there. Q48 **stays as the tag referee's rule** in the `trf` setup. In both setups a hint no finder span confirms is **asked to the referee**, never left in the text as under Q36 (superseded). |
 | Q57 | Q49 (obfuscated e-mails) | **Not built.** Logged in [known limitations](../known-limitations.md). |
 | Q58 | L4 and L6 | **Wired into the anonymizer** (step 20). What the `trf` setup does with an `HB` hint is not tuned: the tag referee answers as it does. |
 | Q59 | Q51 | **Dropped.** It was never built: a jargon nickname is already a hint (all caps, Q15), so with L6 the referee decides it. |
 | Q60 | The Pass 1 bugs from the walkthrough | **Fixed in step 24.** (a) Names that are words but are missing from the English list (Victor, Grace, Hope, Rose, Frank, Bill, …) go into a tracked name-words list, and a lower-case hit of a common-word name becomes a **hint** instead of being ignored, so the referee decides `the victor` against `asked victor` (L4). (b) *Confirmed 2026-12-03:* a capitalised common-word name directly followed by a number (`Mark 1 prototype`, `Mark II`) is a **word**: neither replaced nor a hint, since every referee reads it as the person. The span finder still reads the text. (c) The second `Victor` at a sentence start (`Victor was Case A`) is ambiguous by design: a hint, the referee decides, accepted. |
 | Q61 | Feature debt | Paid in this round: the referee in the anonymizer with timeouts, a retry and a health check; the audit of `fields`; dropping finder spans that hold a digit; joining a hint to the replaced name next to it; a bigger probe set. **Watched, not built:** one Pass 2 call per string. **Deferred:** the performance entries, the CMS `PeopleDirectory`. **Later:** `RawRecord` moves to a shared "data formats" package. Recall and over-redaction targets are set with the team from an audit of real records. |
+
+## Decisions (round 8, 2026-12-03): after the span-finder probe
+
+From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-scored slides (`trf` 61/64, Qwen3-8B 57/64, both finders 58/64).
+
+| # | Topic | Decision |
+|---|---|---|
+| Q62 | Q47, the global expert list | **Dropped.** Qwen3-8B caught every lone family name in a sentence (9/9). |
+| Q63 | A name the LLM finder returns that the text does not hold as written | **A case-insensitive second look**, still whole word, before the name is dropped and counted (step 23). Qwen3-8B returned lower-case `marta` and `ingrid` capitalised. |
+| Q64 | `trf` and Qwen3-8B miss different people | **A combined finder** (spans from both), as a setup next to `trf` and `qwen` (step 23), measured in the step 27 benchmark. |
+| Q65 | A login that holds a digit (`jdoe2`), dropped by the digit filter | **Left alone.** Logins should never show up in an entry; the digit filter stays as it is. |
 
 ## Steps
 
@@ -298,8 +309,10 @@ The open items after step 19 were reviewed: the round 6 decisions that were neve
 - [ ] A `SpanModel` backend on the same `llama-server` as the referee: timeout, retry and health check shared with `LlamaReferee`; endpoint through `check_endpoint()`
 - [ ] The jargon (Q39) and digit filters of step 21 apply
 - [ ] Output that breaks the contract holds the record back (Q16)
+- [ ] A returned name not found as written gets a **case-insensitive second look**, still whole word, before it is dropped and counted (Q63)
 - [ ] The `qwen` setup = `LlamaSpanModel` + `LlamaReferee`
-- [ ] Tests against a stub server: names found, a name not in the text, broken output, a timeout
+- [ ] A **combined** setup: the spans of `SpacyModel("en_core_web_trf")` and `LlamaSpanModel` together, with `LlamaReferee` (Q64)
+- [ ] Tests against a stub server: names found, a name not in the text, a name in another case, broken output, a timeout
 
 ### 24. Pass 1 fixes (`matcher.py`, `wordlists.py`, `data/`) (Q60)
 - [ ] A tracked `name_words.txt`: given and family names that are English words but not in `common_en.txt` (Victor, Grace, Hope, Rose, Frank, Bill, Dean, June, Grant, Hunter, Gene, Pat, …), loaded with the common words
@@ -321,7 +334,7 @@ The open items after step 19 were reviewed: the round 6 decisions that were neve
 - [ ] [Feature debt](../feature-debt.md) and [known limitations](../known-limitations.md): pay back "the audit covers the free text only"
 
 ### 27. Toy benchmark: `qwen` against `trf`
-- [ ] `python -m anonymizer.toy` with both setups: recall, over-redaction, held-back records, time per record
+- [ ] `python -m anonymizer.toy` with the `qwen`, `trf` and combined setups: recall, over-redaction, held-back records, time per record
 - [ ] A report in `dev-log/anonymizer/`, and a proposal of recall and over-redaction targets for the team (Q42, Q61), to be set from an audit of real records
 
 ### 28. Wrap-up
