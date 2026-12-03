@@ -316,13 +316,13 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 - [x] Two **combined** setups: the spans of `SpacyModel("en_core_web_trf")` and `LlamaSpanModel` together, with `LlamaReferee` (`combined`) or the tag referee (`combined-tags`) (Q64, Q66)
 - [x] Tests against a stub server: names found, a name not in the text, a name in another case, broken output, a timeout
 
-### 24. Pass 1 fixes (`matcher.py`, `wordlists.py`, `data/`) (Q60)
-- [ ] A tracked `name_words.txt`: given and family names that are English words but not in `common_en.txt` (Victor, Grace, Hope, Rose, Frank, Bill, Dean, June, Grant, Hunter, Gene, Pat, …), loaded with the common words
-- [ ] A lower-case exact hit of a common-word name becomes a hint (`reason=ambiguous-word`), not ignored
-- [ ] A capitalised common-word name directly followed by a number is a word (Q60 b)
-- [ ] **Join a hint to the replaced span next to it** (white space only between) that carries the same person id: `Mark Elils confirmed.` is replaced whole (pays back "a sentence-initial given name is not joined")
-- [ ] Tests: the slides' rows (`Mark marked the Mark 1 prototype`, `Victor tested two cases, the victor was Case A`, `Victor tested two cases. Victor was Case A`), `asked victor` against `the victor of the bet`, `Mark Elils confirmed.`
-- [ ] [Known limitations](../known-limitations.md): rewrite the SCOWL-size, lower-case and position-rule entries; add the second `Victor` (Q60 c) and the name before a number (Q60 b)
+### 24. Pass 1 fixes (`matcher.py`, `wordlists.py`, `data/`) (Q60) — PR operations-orchestra/anonymizer#26
+- [x] A tracked `name_words.txt`: given and family names that are English words but not in `common_en.txt` (Victor, Grace, Hope, Rose, Frank, Bill, Dean, June, Grant, Hunter, Gene, Pat, …), loaded with the common words
+- [x] A lower-case exact hit of a common-word name becomes a hint (`reason=ambiguous-word`), not ignored
+- [x] A capitalised common-word name directly followed by a number is a word (Q60 b)
+- [x] **Join a hint to the replaced span next to it** (white space only between) that carries the same person id: `Mark Elils confirmed.` is replaced whole (pays back "a sentence-initial given name is not joined")
+- [x] Tests: the slides' rows (`Mark marked the Mark 1 prototype`, `Victor tested two cases, the victor was Case A`, `Victor tested two cases. Victor was Case A`), `asked victor` against `the victor of the bet`, `Mark Elils confirmed.`
+- [x] [Known limitations](../known-limitations.md): rewrite the SCOWL-size, lower-case and position-rule entries; add the second `Victor` (Q60 c) and the name before a number (Q60 b)
 
 ### 25. Grow the referee probe set (`tests/fixtures/hint_probe.example.yaml`)
 - [ ] More sentences per group, and a held-out half kept for any prompt change
@@ -338,7 +338,7 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 ### 27. Measure every setup from scratch (Q67)
 - [ ] A harness that runs a text, with its people on shift, roles and word list, through Pass 1 only, `trf`, `qwen`, `combined` and `combined-tags`, and records each output and time
 - [ ] Inputs: every input text the test suite holds (with the context its test gives and the output it expects where it pins one), the slides' examples, the hint probe set (people on shift built so Pass 1 makes each hint), the span probe set, and the toy set
-- [ ] Scores per input set and per setup: people caught, words kept, rows right, held-back records, time per text; for the toy set, audit recall and over-redaction
+- [ ] Scores per input set and per setup: people caught, words kept, rows right, held-back records, time per text, **hints and referee calls per text** (since step 24 every lower-case `will`/`mark` of someone on shift is a referee call); for the toy set, audit recall and over-redaction
 - [ ] A report in `dev-log/anonymizer/`, the slides updated from it, and a proposal of recall and over-redaction targets for the team (Q42, Q61), to be set from an audit of real records
 
 ### 28. Wrap-up
