@@ -90,7 +90,23 @@ The failing rows of the P2 column in `anonymizer/docs/slides.md` were re-run, as
 | Q49 | An obfuscated e-mail (`Ola's plot, sent by ola at example dot org.`) | The Pass 1 e-mail regex (Q5) also accepts `at`, `[at]`, `(at)` for `@` and `dot`, `[dot]`, `(dot)` for `.`, between word characters, in any case (`ola AT example DOT org`, `ola(at)example.org`). It needs the whole `<word> at <word> dot <tld>` shape, so `at` and `dot` in ordinary text are left alone. The whole address becomes `[email]`. On its own, `trf` gives `[person]'s plot, sent by [person] at example dot org.`: the name goes, the domain stays, and a leftover domain is accepted. |
 | Q50 | Bad misspellings and logins (`Hadxyd`, `Mxhxmmxd`, `Marc`, `Ji`, `lhyu`) | **Accepted as a known limitation**, with what `trf` catches (`Marc`, `Ji`, `lhyu`, as `[person]` without a role). Typos of 2 or more edits in a name (`Hadxyd` for Haddad, `Mxhxmmxd` for Mohammad) are unlikely in real records and leak with `trf`. Q4's fuzzy limits stay. Goes into [known limitations](../known-limitations.md). |
 | Q51 | A nickname that is CMS jargon (`HB turned off the HO. Asked HB again.`, Hugo Brandt alias `HB`) | *Superseded by L6 of the [hint-referee design](../design-docs/2026-12-03-anonymizer-llm-hint-referee.md) (2026-12-03): the LLM referee decides `HB`, it is no longer left as jargon.* **Jargon wins.** A listed nickname or alias that is in `jargon.txt` (compared as written, as in Q39) is never matched and never becomes a hint, so it is left in the text and Q48 does not apply to it. The summarizer reads it from context. Given and family names that are also glossary terms (ALICE, Victor) are not affected (Q39). The overlay loader emits **`warnings.warn`** for each such nickname or alias, naming the person id and the term, because that nickname is not protected. The leak goes into [known limitations](../known-limitations.md). Measured and not chosen: following `trf`'s PERSON tag caught Hugo 9/9 but redacted the detector in 4 of 12 detector sentences (`sm`: 0/9). |
-| Q52 | Next | The walkthrough **stops here**: `trf`'s tags can't separate a name from a word in the remaining cases (lowercase `victor`, `Will` as a modal). A local LLM as a **hint referee** is investigated in [its own design doc](../design-docs/2026-12-03-anonymizer-llm-hint-referee.md) (decisions L1–L5). `trf` stays a supported option; Pass 2's parts become plug and play. Lowercase single names are open until the probe (L4). The first step is step 19. After the probe (2026-12-03): **L4 decided**, Qwen3-8B is the referee with `trf` as the fallback; **L6**, the LLM referee decides `HB`, superseding Q51. Their implementation steps are still to be written. |
+| Q52 | Next | The walkthrough **stops here**: `trf`'s tags can't separate a name from a word in the remaining cases (lowercase `victor`, `Will` as a modal). A local LLM as a **hint referee** is investigated in [its own design doc](../design-docs/2026-12-03-anonymizer-llm-hint-referee.md) (decisions L1–L5). `trf` stays a supported option; Pass 2's parts become plug and play. Lowercase single names are open until the probe (L4). The first step is step 19. After the probe (2026-12-03): **L4 decided**, Qwen3-8B is the referee with `trf` as the fallback; **L6**, the LLM referee decides `HB`, superseding Q51. Their implementation steps are in round 7 (steps 20–28). |
+
+## Decisions (round 7, 2026-12-03): Qwen3-8B as the Pass 2 baseline
+
+The open items after step 19 were reviewed: the round 6 decisions that were never built, the design doc's open questions, the known limitations and the feature debt.
+
+| # | Topic | Decision |
+|---|---|---|
+| Q53 | Pass 2 baseline | **Qwen3-8B** (Q4_K_M, `llama-server`, L2) does **both** parts of Pass 2: it **finds names** Pass 1 never flagged (span finder) and **referees** Pass 1's hints. Supersedes L1 (referee only). The non-LLM path is **`en_core_web_trf`** as finder plus the tag referee (Q48), and it is the default `SpacyModel` (supersedes Q40's `sm` default; `sm` stays a setting). The two are the **benchmark setups**, `qwen` and `trf`. Nothing more is fixed for `trf`'s own weaknesses. |
+| Q54 | The LLM span finder | New, so it is **probed first** (step 22), as the referee was (L5). Like every Pass 2 part, it reads **only Pass 1's rewritten text** (Q22, Q34), never the raw record: the names Pass 1 replaced are already role tokens. The model returns the names as written and the code finds them in that text, so it cannot invent offsets. Pass 1's output of **every** record is read, not only records with hints, since a name Pass 1 does not know leaves no hint: the probe measures whether that fits the time budget. |
+| Q55 | Q47 (a lone family name, an off-duty expert) | **Not built.** Left to the Qwen span finder; the step 22 probe measures it with lone family names (`Smith`, `Doe`), off-shift logins and nicknames. The global expert list comes back only if the probe shows Qwen misses them. Round 6's open questions on the expert list are dropped with it. |
+| Q56 | Q48 and Q36 | In the `qwen` setup the LLM referee decides every hint, so Q48 is not needed there. Q48 **stays as the tag referee's rule** in the `trf` setup. In both setups a hint no finder span confirms is **asked to the referee**, never left in the text as under Q36 (superseded). |
+| Q57 | Q49 (obfuscated e-mails) | **Not built.** Logged in [known limitations](../known-limitations.md). |
+| Q58 | L4 and L6 | **Wired into the anonymizer** (step 20). What the `trf` setup does with an `HB` hint is not tuned: the tag referee answers as it does. |
+| Q59 | Q51 | **Dropped.** It was never built: a jargon nickname is already a hint (all caps, Q15), so with L6 the referee decides it. |
+| Q60 | The Pass 1 bugs from the walkthrough | **Fixed in step 24.** (a) Names that are words but are missing from the English list (Victor, Grace, Hope, Rose, Frank, Bill, …) go into a tracked name-words list, and a lower-case hit of a common-word name becomes a **hint** instead of being ignored, so the referee decides `the victor` against `asked victor` (L4). (b) *Confirmed 2026-12-03:* a capitalised common-word name directly followed by a number (`Mark 1 prototype`, `Mark II`) is a **word**: neither replaced nor a hint, since every referee reads it as the person. The span finder still reads the text. (c) The second `Victor` at a sentence start (`Victor was Case A`) is ambiguous by design: a hint, the referee decides, accepted. |
+| Q61 | Feature debt | Paid in this round: the referee in the anonymizer with timeouts, a retry and a health check; the audit of `fields`; dropping finder spans that hold a digit; joining a hint to the replaced name next to it; a bigger probe set. **Watched, not built:** one Pass 2 call per string. **Deferred:** the performance entries, the CMS `PeopleDirectory`. **Later:** `RawRecord` moves to a shared "data formats" package. Recall and over-redaction targets are set with the team from an audit of real records. |
 
 ## Steps
 
@@ -253,11 +269,66 @@ The failing rows of the P2 column in `anonymizer/docs/slides.md` were re-run, as
 - [x] Record [`dev-log/anonymizer/2026-12-03-llm-probe.md`](2026-12-03-llm-probe.md) with the results, and settle L4 and the design doc's open questions that the results answer
 - [x] `graphify update .`, a session record and the graph report for that date
 
+### 20. Wire the hint referee into Pass 2 (`anonymizer.py`, `replace.py`, `referee.py`) (Q56, Q58)
+- [ ] The anonymizer takes a **span finder** and a **referee** as settings, next to each other; `StubModel` and `FixedReferee` stay for tests
+- [ ] `replace.pass2`: a hint overlapped by a finder span is resolved as now (Q37); **every other hint goes to the referee** with its candidate person; `person` → replaced by the role token, `word` → left. Q36's "left in the text" is gone
+- [ ] A referee failure, or a broken answer, raises `Pass2Unavailable`: the record is held back (Q16)
+- [ ] `LlamaReferee`: a short request timeout (a setting), one retry, and a **health check at start-up** that fails start-up if the server or model does not answer; the endpoint still goes through `check_endpoint()`
+- [ ] A hard deadline on Pass 2 calls, so a client that hangs without raising holds the record back (pays back "Pass 2 timeouts are the model client's job")
+- [ ] L6: a listed nickname that is jargon (`HB`) reaches the referee as a hint
+- [ ] Tests: a referee answering `person` and `word`; a hint under a finder span never sent to the referee; a failing, slow and hanging referee each hold the record back; the start-up health check; `HB` as Hugo Brandt and as the HCAL barrel with a stub referee; the counters
+- [ ] [Feature debt](../feature-debt.md): pay back "the hint referee is built but not used", "`LlamaReferee` makes one attempt", "Pass 2 timeouts"
+
+### 21. The `trf` setup (`model.py`, `example-device/pixi.toml`, `utils/Dockerfile`) (Q53)
+- [ ] `SpacyModel` defaults to `en_core_web_trf`; `en_core_web_sm` stays a setting
+- [ ] `en_core_web_trf` and a CPU `torch` in the pixi environment and the image, with the import check in `utils/Dockerfile`
+- [ ] Named setups: `trf` = `SpacyModel("en_core_web_trf")` + `TagReferee` (Q48); `qwen` added in step 23. `python -m anonymizer.toy --setup`
+- [ ] **Drop a finder span that holds a digit** or matches a detector-name pattern (`LV-HB-01`, `ch13`), next to the jargon filter (Q39), for every finder (pays back "Pass 2 replaces run numbers")
+- [ ] Tests: the default model, the setups, the digit and detector-name filter
+- [ ] [Known limitations](../known-limitations.md): update the default model in "Pass 2 is English only" and "Pass 2 may remove run numbers"
+
+### 22. Probe: Qwen3-8B as the span finder (Q54, Q55)
+- [ ] Design doc: a section on the LLM span finder (L7): the prompt, a grammar-constrained answer (a JSON list of names as written), temperature 0; the code finds each name, whole word, in the text; what happens to a name the text does not hold
+- [ ] A tracked, labelled, synthetic probe set (`tests/fixtures/span_probe.example.yaml`) with a held-out half. People: lone family names (`Smith`, `Doe`), off-shift logins and nicknames (`lyu`, `Mo`), names in field values, lower-case and non-English names. Words: run numbers, channel and detector names, jargon, product names (`Mark 1`)
+- [ ] `python -m anonymizer.probe --finder`: recall and false positives per group and time per record, on GPU and CPU, for Qwen3-8B against `en_core_web_trf`
+- [ ] Record `dev-log/anonymizer/<date>-llm-finder-probe.md`; settle Q55 (Q47 stays dropped, or comes back) and whether an LLM call per record fits the time budget
+- [ ] `graphify update .`, a session record and the graph report for that date
+
+### 23. `LlamaSpanModel` (`model.py`) — only if step 22 settles it
+- [ ] A `SpanModel` backend on the same `llama-server` as the referee: timeout, retry and health check shared with `LlamaReferee`; endpoint through `check_endpoint()`
+- [ ] The jargon (Q39) and digit filters of step 21 apply
+- [ ] Output that breaks the contract holds the record back (Q16)
+- [ ] The `qwen` setup = `LlamaSpanModel` + `LlamaReferee`
+- [ ] Tests against a stub server: names found, a name not in the text, broken output, a timeout
+
+### 24. Pass 1 fixes (`matcher.py`, `wordlists.py`, `data/`) (Q60)
+- [ ] A tracked `name_words.txt`: given and family names that are English words but not in `common_en.txt` (Victor, Grace, Hope, Rose, Frank, Bill, Dean, June, Grant, Hunter, Gene, Pat, …), loaded with the common words
+- [ ] A lower-case exact hit of a common-word name becomes a hint (`reason=ambiguous-word`), not ignored
+- [ ] A capitalised common-word name directly followed by a number is a word (Q60 b)
+- [ ] **Join a hint to the replaced span next to it** (white space only between) that carries the same person id: `Mark Elils confirmed.` is replaced whole (pays back "a sentence-initial given name is not joined")
+- [ ] Tests: the slides' rows (`Mark marked the Mark 1 prototype`, `Victor tested two cases, the victor was Case A`, `Victor tested two cases. Victor was Case A`), `asked victor` against `the victor of the bet`, `Mark Elils confirmed.`
+- [ ] [Known limitations](../known-limitations.md): rewrite the SCOWL-size, lower-case and position-rule entries; add the second `Victor` (Q60 c) and the name before a number (Q60 b)
+
+### 25. Grow the referee probe set (`tests/fixtures/hint_probe.example.yaml`)
+- [ ] More sentences per group, and a held-out half kept for any prompt change
+- [ ] The hint kinds new since step 24: lower-case name-words, a hint next to a replaced name
+- [ ] Re-run Qwen3-8B and the tag referee; update the probe record (pays back "the probe set is small")
+
+### 26. Audit `fields` (`audit.py`, `example_device.raw_text`)
+- [ ] `audit.export` writes one entry per string (the text and each field path), each with its own replaced stretches; `audit.score` scores them all
+- [ ] The toy generator inserts names into field values and writes them as marks
+- [ ] Tests: a name in a nested field is scored; a field with no name
+- [ ] [Feature debt](../feature-debt.md) and [known limitations](../known-limitations.md): pay back "the audit covers the free text only"
+
+### 27. Toy benchmark: `qwen` against `trf`
+- [ ] `python -m anonymizer.toy` with both setups: recall, over-redaction, held-back records, time per record
+- [ ] A report in `dev-log/anonymizer/`, and a proposal of recall and over-redaction targets for the team (Q42, Q61), to be set from an audit of real records
+
+### 28. Wrap-up
+- [ ] `graphify update .`, a session record and the graph report for that date
+- [ ] Check that every step's PR is merged into `main`
+
 ## Open questions
 
-None for steps 14–18. The LLM option (A), GPU and speed budget stay with the team vote in the design doc.
-
-Round 6 (Q47–Q52), still to settle; their steps follow the step 19 probe:
-- **The global expert list.** What is it: every person in any on-call file whatever the window, a separate list, or the people directory? Does it have the same hard rule as the shift and on-call lists (Q30)? What token does an expert who is not on duty get: `[person]`, or a role?
-- **A lone family name that is a common word** (Turner, Will): does Q15's position rule apply to expert-list matches too?
-- **`en_core_web_trf` as the default model.** Q47 relies on it, but Q40 keeps `en_core_web_sm` as the default and leaves `trf` (with `torch`) out of the image.
+- **Recall and over-redaction targets:** set with the team, from the first audit of real records.
+- **Production hardware** for Qwen3-8B (GPU or not), and whether the LLM server is shared with the summarizer.
