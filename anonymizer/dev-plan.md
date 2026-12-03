@@ -329,11 +329,11 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 - [x] The hint kinds new since step 24: lower-case name-words, a hint next to a replaced name
 - [x] Re-run Qwen3-8B and the tag referee; update the probe record (pays back "the probe set is small")
 
-### 26. Audit `fields` (`audit.py`, `example_device.raw_text`)
-- [ ] `audit.export` writes one entry per string (the text and each field path), each with its own replaced stretches; `audit.score` scores them all
-- [ ] The toy generator inserts names into field values and writes them as marks
-- [ ] Tests: a name in a nested field is scored; a field with no name
-- [ ] [Feature debt](../feature-debt.md) and [known limitations](../known-limitations.md): pay back "the audit covers the free text only"
+### 26. Audit `fields` (`audit.py`, `example_device.raw_text`) — PRs operations-orchestra/anonymizer#28, operations-orchestra/example-device#9
+- [x] `audit.export` writes one entry per string (the text and each field path), each with its own replaced stretches; `audit.score` scores them all
+- [x] The toy generator inserts names into field values and writes them as marks
+- [x] Tests: a name in a nested field is scored; a field with no name
+- [x] [Feature debt](../feature-debt.md) and [known limitations](../known-limitations.md): pay back "the audit covers the free text only"
 
 ### 27. Measure every setup from scratch (Q67)
 - [ ] A harness that runs a text, with its people on shift, roles and word list, through Pass 1 only, `trf`, `qwen`, `combined` and `combined-tags`, and records each output and time
