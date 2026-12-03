@@ -6,7 +6,7 @@ Salvatore ran step 19 in Claude Code in the developer's own terminal and asked f
 - **A labelled synthetic probe set** of 68 hints (`tests/fixtures/hint_probe.example.yaml`), a **hint referee interface** with tag, LLM and fixed backends (`anonymizer/referee.py`), and **`python -m anonymizer.probe`**.
 - **Qwen3-8B is the only model clearly better than the tags:** 35/35 people and 21/31 words, against 28/35 and 15/31 for `en_core_web_trf`. It catches all 13 lowercase people (`trf` 6/13) and gets `HB` right in all 21 sentences. Like the tags, it reads sentence-start `Will`/`Mark` as the person. 0.1 s per hint on GPU, 0.5 s on CPU ([probe record](../anonymizer/2026-12-03-llm-probe.md)).
 - **Gate green** in the `operations-orchestra:latest` image: example-device 123 passed; anonymizer 749 passed, 1 skipped.
-- **PR** → [operations-orchestra/anonymizer#19](https://github.com/operations-orchestra/anonymizer/pull/19). The results are also two slides in `anonymizer/docs/slides.md` and a README section, added at Salvatore's request.
+- **PR** (merged by Salvatore on 2026-12-03, merge commit `37a9973`) → [operations-orchestra/anonymizer#19](https://github.com/operations-orchestra/anonymizer/pull/19). The results are also two slides in `anonymizer/docs/slides.md` and a README section, added at Salvatore's request.
 
 ## Goal
 
