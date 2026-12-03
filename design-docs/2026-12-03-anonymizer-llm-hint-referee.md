@@ -40,6 +40,21 @@ Pass 2 is made of **pluggable parts**, each chosen by a setting, so a collaborat
 - **Deterministic:** temperature 0 and a constrained answer (JSON schema or grammar), so a run can be repeated and audited.
 - **Cost:** only records with hints are sent, a small fraction, so a few hundred milliseconds or even seconds per call on CPU fit the budget that ruled out an LLM over every record.
 
+## The LLM span finder (L7)
+
+*Added 2026-12-03 with dev-plan step 22; probed in [the finder probe](../anonymizer/2026-12-03-llm-finder-probe.md). The contract is `anonymizer/finder.py`; step 23 builds `LlamaSpanModel` on it.*
+
+- **Input:** Pass 1's rewritten text only (Q22, Q54), one call per string Pass 2 reads: the record's text and each string value in `fields`. Names Pass 1 knew are already role tokens (`[Shift leader]`). Every record is sent, not only records with hints, since a name Pass 1 does not know leaves no hint.
+- **Same runtime as the referee:** `llama-server`, reached through `check_endpoint()`, temperature 0, a fixed seed, Qwen3's thinking turned off through the chat template.
+- **The prompt** (system message, then `Entry:` and the text as the user message):
+
+  > You read one entry from the shift log of a particle-physics experiment. Names already known have been replaced by role tokens in square brackets, such as [Shift leader]; leave those alone. List every other reference to a person: full names, given or family names alone, nicknames, logins and initials, exactly as written in the entry. Do not list detector, channel or subsystem names, run or fill numbers, jargon, abbreviations, product or software names, or ordinary words. Answer with a JSON list of strings, [] if there is none.
+
+- **A grammar-constrained answer:** a JSON list of strings of 1 to 48 characters, with no quote, backslash or control character inside, so the answer always parses (`FINDER_GRAMMAR`). Any other answer, or a failed call, holds the record back (Q16).
+- **The model gives names, never offsets.** The code finds each name **whole word, as written** (case included) in the text it sent, at every occurrence (`locate_names`). A name inside a longer returned name is one span. So the model cannot point at the wrong place, and a name it repeats is replaced everywhere.
+- **A name the text does not hold** (the model invented it, or changed its spelling or case) is **dropped and counted**: there is nothing to replace, so nothing of it can leak, and holding the record back would make a harmless slip cost a record. The probe found one real cost: Qwen3-8B returned lower-case `marta` and `ingrid` capitalised, so they were dropped and leaked. A case-insensitive second look for such names is proposed for step 23.
+- **The pipeline's filters apply**, as to every finder: the jargon list (Q39) and the digit and detector-name filter (step 21); spans inside a Pass 1 token are dropped and spans across one are clipped (Q38).
+
 ## Decisions (2026-12-03)
 
 | # | Topic | Decision |
@@ -59,6 +74,6 @@ The [probe](../anonymizer/2026-12-03-llm-probe.md) (step 19) answers some of the
 
 - Which model and size: is accuracy against speed good enough on CPU, or is a GPU needed? **Probe:** Qwen3-8B Q4_K_M, the only one clearly better than the tags (35/35 people, 21/31 words); Gemma 3 4B is weaker, Llama 3.2 3B misses 20 of 35 people. On the laptop, 0.1 s per hint on GPU and 0.5 s on CPU, which fits since only records with hints are sent. Production hardware not measured.
 - Does Q48 (replace a hint unless it's a main verb) stay as the tag-based referee's rule, and what does the LLM referee do on an unclear answer: replace or keep? **Probe:** with the grammar the answer is always `person` or `word`; a failed call raises and the record is held back (Q16). The LLM does no better than Q48 on sentence-start `Will`/`Mark` (6/6 read as the person) but gets `HB` right in 21/21, so Q48's future is still open. **Decided (Q56):** Q48 stays as the tag referee's rule in the `trf` setup; the LLM referee decides every hint in the `qwen` setup.
-- Should the LLM also become a span finder, or share its server with the summarizer? **Decided (L7):** it becomes the span finder too, after a probe. Sharing the server with the summarizer is still open.
+- Should the LLM also become a span finder, or share its server with the summarizer? **Decided (L7):** it becomes the span finder too, after a probe. **Finder probe (step 22):** on 60 synthetic texts Qwen3-8B caught 39/45 people and kept 44/45 words, against 40/45 and 43/45 for `trf`, at 165 ms per record on GPU and 364 ms on CPU (13 ms for `trf`); they miss different people, and together miss one. Sharing the server with the summarizer is still open.
 - The Pass 1 bugs left from the walkthrough: `Mark 1 prototype` (a common-word name before a number) and the second `Victor` (the winner, or the person?). **Decided (Q60):** fixed in dev-plan step 24.
 - How the gate's container (`--network none`) and the toy experiment reach a server on the host, e.g. `host.docker.internal` on the `check_endpoint` allowlist. **Probe:** done that way, the host given with `--allow host.docker.internal`; the gate keeps `--network none`.

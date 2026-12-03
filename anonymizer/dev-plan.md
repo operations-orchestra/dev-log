@@ -100,7 +100,7 @@ The open items after step 19 were reviewed: the round 6 decisions that were neve
 |---|---|---|
 | Q53 | Pass 2 baseline | **Qwen3-8B** (Q4_K_M, `llama-server`, L2) does **both** parts of Pass 2: it **finds names** Pass 1 never flagged (span finder) and **referees** Pass 1's hints. Supersedes L1 (referee only). The non-LLM path is **`en_core_web_trf`** as finder plus the tag referee (Q48), and it is the default `SpacyModel` (supersedes Q40's `sm` default; `sm` stays a setting). The two are the **benchmark setups**, `qwen` and `trf`. Nothing more is fixed for `trf`'s own weaknesses. |
 | Q54 | The LLM span finder | New, so it is **probed first** (step 22), as the referee was (L5). Like every Pass 2 part, it reads **only Pass 1's rewritten text** (Q22, Q34), never the raw record: the names Pass 1 replaced are already role tokens. The model returns the names as written and the code finds them in that text, so it cannot invent offsets. Pass 1's output of **every** record is read, not only records with hints, since a name Pass 1 does not know leaves no hint: the probe measures whether that fits the time budget. |
-| Q55 | Q47 (a lone family name, an off-duty expert) | **Not built.** Left to the Qwen span finder; the step 22 probe measures it with lone family names (`Smith`, `Doe`), off-shift logins and nicknames. The global expert list comes back only if the probe shows Qwen misses them. Round 6's open questions on the expert list are dropped with it. |
+| Q55 | Q47 (a lone family name, an off-duty expert) | **Not built.** Left to the Qwen span finder; the step 22 probe measures it with lone family names (`Smith`, `Doe`), off-shift logins and nicknames. The global expert list comes back only if the probe shows Qwen misses them. Round 6's open questions on the expert list are dropped with it. **Step 22 probe (proposed, to confirm):** Q47 stays dropped; Qwen3-8B caught 9/9 lone family names in sentences ([finder probe](2026-12-03-llm-finder-probe.md)). |
 | Q56 | Q48 and Q36 | In the `qwen` setup the LLM referee decides every hint, so Q48 is not needed there. Q48 **stays as the tag referee's rule** in the `trf` setup. In both setups a hint no finder span confirms is **asked to the referee**, never left in the text as under Q36 (superseded). |
 | Q57 | Q49 (obfuscated e-mails) | **Not built.** Logged in [known limitations](../known-limitations.md). |
 | Q58 | L4 and L6 | **Wired into the anonymizer** (step 20). What the `trf` setup does with an `HB` hint is not tuned: the tag referee answers as it does. |
@@ -287,12 +287,12 @@ The open items after step 19 were reviewed: the round 6 decisions that were neve
 - [x] Tests: the default model, the setups, the digit and detector-name filter
 - [x] [Known limitations](../known-limitations.md): update the default model in "Pass 2 is English only" and "Pass 2 may remove run numbers"
 
-### 22. Probe: Qwen3-8B as the span finder (Q54, Q55)
-- [ ] Design doc: a section on the LLM span finder (L7): the prompt, a grammar-constrained answer (a JSON list of names as written), temperature 0; the code finds each name, whole word, in the text; what happens to a name the text does not hold
-- [ ] A tracked, labelled, synthetic probe set (`tests/fixtures/span_probe.example.yaml`) with a held-out half. People: lone family names (`Smith`, `Doe`), off-shift logins and nicknames (`lyu`, `Mo`), names in field values, lower-case and non-English names. Words: run numbers, channel and detector names, jargon, product names (`Mark 1`)
-- [ ] `python -m anonymizer.probe --finder`: recall and false positives per group and time per record, on GPU and CPU, for Qwen3-8B against `en_core_web_trf`
-- [ ] Record `dev-log/anonymizer/<date>-llm-finder-probe.md`; settle Q55 (Q47 stays dropped, or comes back) and whether an LLM call per record fits the time budget
-- [ ] `graphify update .`, a session record and the graph report for that date
+### 22. Probe: Qwen3-8B as the span finder (Q54, Q55) — PR operations-orchestra/anonymizer#23
+- [x] Design doc: a section on the LLM span finder (L7): the prompt, a grammar-constrained answer (a JSON list of names as written), temperature 0; the code finds each name, whole word, in the text; what happens to a name the text does not hold
+- [x] A tracked, labelled, synthetic probe set (`tests/fixtures/span_probe.example.yaml`) with a held-out half. People: lone family names (`Smith`, `Doe`), off-shift logins and nicknames (`lyu`, `Mo`), names in field values, lower-case and non-English names. Words: run numbers, channel and detector names, jargon, product names (`Mark 1`)
+- [x] `python -m anonymizer.probe --finder`: recall and false positives per group and time per record, on GPU and CPU, for Qwen3-8B against `en_core_web_trf`
+- [x] Record [`dev-log/anonymizer/2026-12-03-llm-finder-probe.md`](2026-12-03-llm-finder-probe.md); settle Q55 (Q47 stays dropped, or comes back) and whether an LLM call per record fits the time budget
+- [x] `graphify update .`, a session record and the graph report for that date
 
 ### 23. `LlamaSpanModel` (`model.py`) — only if step 22 settles it
 - [ ] A `SpanModel` backend on the same `llama-server` as the referee: timeout, retry and health check shared with `LlamaReferee`; endpoint through `check_endpoint()`
