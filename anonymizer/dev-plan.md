@@ -67,7 +67,7 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 | Q33 | `text-anonymizer` | **Dropped.** It loads its model at import time, rewrites text with its own `[ENTITY_PERSON_1]` placeholders and keeps a reversible map of raw names. `SpacyModel` calls spaCy directly. |
 | Q34 | Handoff | Unchanged (Q22): in the same process, one string at a time, Pass 2 reads `Pass1Result.text`. Text with only Pass 1 applied is never written anywhere (Q16). |
 | Q35 | What is removed | **Person names and phone numbers only.** Organisations, places, dates, URLs and spaCy's other entity types are left alone. |
-| Q36 | Hints | A hint is replaced only where a spaCy PERSON span overlaps it. `unresolved_hints` is still counted. |
+| Q36 | Hints | *Superseded by Q48.* A hint is replaced only where a spaCy PERSON span overlaps it. `unresolved_hints` is still counted. |
 | Q37 | Roles | A spaCy span that overlaps a hint takes the hint's `person_ids`, so it gets the role token; any other spaCy span becomes `[person]`. |
 | Q38 | Pass 1 tokens | Model spans are **clipped** so they never cover a Pass 1 token: a span inside a token is dropped, one that overlaps a token is cut back to the text outside it. |
 | Q39 | Jargon | A PERSON span whose text is in `jargon.txt` is dropped. Glossary terms that are also names (ALICE, Victor, …) are still replaced. |
@@ -78,6 +78,19 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 | Q44 | Phone token | A phone number becomes `[phone]`; `phone` is added to `Span.kind`. |
 | Q45 | Phone formats | International numbers with `+` and national numbers with separators, always. Short internal extensions only right after a cue word (`tel`, `phone`, `call`, `ext`, `x`, `mobile`). Run and fill numbers must survive. The **countries are a setting**, default Switzerland (CERN numbers are Swiss, sometimes French). |
 | Q46 | Phone placement | The phone regex lives in **Pass 1**, next to the e-mail regex (reason `pattern`, counted as removed), so Pass 2 stays spaCy only. |
+
+## Decisions (round 6, 2026-12-03): Pass 2 failures in the slides
+
+The failing rows of the P2 column in `anonymizer/docs/slides.md` were re-run, as Pass 2 sees them (Pass 1's output text), through `en_core_web_sm` and `en_core_web_trf`. They are being walked through one by one.
+
+| # | Topic | Decision |
+|---|---|---|
+| Q47 | A lone family name (`… and Smith checked HBP02.`, field `{"by": "Smith"}`) | Two cases. **A person on the expert list:** Pass 1 matches their family name alone against a global expert list, whatever the time, not only against the people on shift or on call now. **Anyone else** (on neither the shift list nor the expert list): `en_core_web_trf` is enough. In the re-run it tags `Smith` in the sentence and as a bare field value, where `sm` tags neither. |
+| Q48 | A hint that is a word (`The tracker tripped. Mark the run bad.`), and unresolved hints in general | **Ask the parser.** A hint that no PERSON span confirms is still replaced, *unless* the pipeline tags it as a main verb (`pos_ == "VERB"`). An auxiliary (`AUX`, e.g. modal *Will*) is **not** a reason to keep it. The re-run with both `sm` and `trf`: `Mark` the verb is `VERB` and is kept; `Mark checked.` and `Mark: ok` are `PROPN` and are replaced; `Will` at a sentence start is `AUX` in all seven positions, and `WILL` and `Turner` are `NOUN` in `trf`, so all are replaced. The cost is accepted over-redaction of a true modal (`Will the crate come back?` is also `AUX`). The part-of-speech tags come from the same pipeline, so they add no model. Supersedes Q36 (a hint was replaced only under a PERSON span). |
+| Q49 | An obfuscated e-mail (`Ola's plot, sent by ola at example dot org.`) | The Pass 1 e-mail regex (Q5) also accepts `at`, `[at]`, `(at)` for `@` and `dot`, `[dot]`, `(dot)` for `.`, between word characters, in any case (`ola AT example DOT org`, `ola(at)example.org`). It needs the whole `<word> at <word> dot <tld>` shape, so `at` and `dot` in ordinary text are left alone. The whole address becomes `[email]`. On its own, `trf` gives `[person]'s plot, sent by [person] at example dot org.`: the name goes, the domain stays, and a leftover domain is accepted. |
+| Q50 | Bad misspellings and logins (`Hadxyd`, `Mxhxmmxd`, `Marc`, `Ji`, `lhyu`) | **Accepted as a known limitation**, with what `trf` catches (`Marc`, `Ji`, `lhyu`, as `[person]` without a role). Typos of 2 or more edits in a name (`Hadxyd` for Haddad, `Mxhxmmxd` for Mohammad) are unlikely in real records and leak with `trf`. Q4's fuzzy limits stay. Goes into [known limitations](../known-limitations.md). |
+| Q51 | A nickname that is CMS jargon (`HB turned off the HO. Asked HB again.`, Hugo Brandt alias `HB`) | **Jargon wins.** A listed nickname or alias that is in `jargon.txt` (compared as written, as in Q39) is never matched and never becomes a hint, so it is left in the text and Q48 does not apply to it. The summarizer reads it from context. Given and family names that are also glossary terms (ALICE, Victor) are not affected (Q39). The overlay loader emits **`warnings.warn`** for each such nickname or alias, naming the person id and the term, because that nickname is not protected. The leak goes into [known limitations](../known-limitations.md). Measured and not chosen: following `trf`'s PERSON tag caught Hugo 9/9 but redacted the detector in 4 of 12 detector sentences (`sm`: 0/9). |
+| Q52 | Next | The walkthrough **stops here**: `trf`'s tags can't separate a name from a word in the remaining cases (lowercase `victor`, `Will` as a modal). A local LLM as a **hint referee** is investigated in [its own design doc](../design-docs/2026-12-03-anonymizer-llm-hint-referee.md) (decisions L1–L5). `trf` stays a supported option; Pass 2's parts become plug and play. Lowercase single names are open until the probe (L4). The first step is step 19. |
 
 ## Steps
 
@@ -231,6 +244,20 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 - [x] `graphify update .`, a session record and the graph report for that date
 - [x] Check that every step's PR is merged into `main`
 
+### 19. Probe: a local LLM as the hint referee ([design](../design-docs/2026-12-03-anonymizer-llm-hint-referee.md), L1–L5) — PR operations-orchestra/anonymizer#19
+- [x] `llama.cpp` (`llama-server`) on the developer's machine, serving GGUF instruct models on `127.0.0.1`: a Qwen-family ~8B, a Gemma-family ~4B and a ~3B model. The exact builds and quantisation go into the probe record (L2)
+- [x] A tracked, labelled, synthetic probe set (`tests/fixtures/hint_probe.example.yaml`): the walkthrough's sentences (25 lowercase, 21 `HB`, 19 `Will`/`Mark`/`Turner`, `Mark 1 prototype`, the two `Victor`s), each with its candidate person and the label `person`, `word` or `ambiguous`
+- [x] A referee interface next to `SpanModel` and two backends: spaCy tags (Q48, and PERSON or PROPN for lowercase) and an LLM client. One narrow question per hint, temperature 0, constrained `person`/`word` answer, endpoint through `check_endpoint()`. Tests use a stub server
+- [x] `python -m anonymizer.probe`: runs each referee over the probe set and reports accuracy per group (people caught, words kept) and time per call
+- [x] How the container reaches the host's server (e.g. `host.docker.internal` on the `check_endpoint` allowlist); the gate itself keeps `--network none`
+- [x] Record [`dev-log/anonymizer/2026-12-03-llm-probe.md`](2026-12-03-llm-probe.md) with the results, and settle L4 and the design doc's open questions that the results answer
+- [x] `graphify update .`, a session record and the graph report for that date
+
 ## Open questions
 
 None for steps 14–18. The LLM option (A), GPU and speed budget stay with the team vote in the design doc.
+
+Round 6 (Q47–Q52), still to settle; their steps follow the step 19 probe:
+- **The global expert list.** What is it: every person in any on-call file whatever the window, a separate list, or the people directory? Does it have the same hard rule as the shift and on-call lists (Q30)? What token does an expert who is not on duty get: `[person]`, or a role?
+- **A lone family name that is a common word** (Turner, Will): does Q15's position rule apply to expert-list matches too?
+- **`en_core_web_trf` as the default model.** Q47 relies on it, but Q40 keeps `en_core_web_sm` as the default and leaves `trf` (with `torch`) out of the image.
