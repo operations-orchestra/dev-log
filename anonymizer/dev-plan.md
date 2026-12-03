@@ -279,13 +279,13 @@ The open items after step 19 were reviewed: the round 6 decisions that were neve
 - [x] Tests: a referee answering `person` and `word`; a hint under a finder span never sent to the referee; a failing, slow and hanging referee each hold the record back; the start-up health check; `HB` as Hugo Brandt and as the HCAL barrel with a stub referee; the counters
 - [x] [Feature debt](../feature-debt.md): pay back "the hint referee is built but not used", "`LlamaReferee` makes one attempt", "Pass 2 timeouts"
 
-### 21. The `trf` setup (`model.py`, `example-device/pixi.toml`, `utils/Dockerfile`) (Q53)
-- [ ] `SpacyModel` defaults to `en_core_web_trf`; `en_core_web_sm` stays a setting
-- [ ] `en_core_web_trf` and a CPU `torch` in the pixi environment and the image, with the import check in `utils/Dockerfile`
-- [ ] Named setups: `trf` = `SpacyModel("en_core_web_trf")` + `TagReferee` (Q48); `qwen` added in step 23. `python -m anonymizer.toy --setup`
-- [ ] **Drop a finder span that holds a digit** or matches a detector-name pattern (`LV-HB-01`, `ch13`), next to the jargon filter (Q39), for every finder (pays back "Pass 2 replaces run numbers")
-- [ ] Tests: the default model, the setups, the digit and detector-name filter
-- [ ] [Known limitations](../known-limitations.md): update the default model in "Pass 2 is English only" and "Pass 2 may remove run numbers"
+### 21. The `trf` setup (`model.py`, `example-device/pixi.toml`, `utils/Dockerfile`) (Q53) — PRs operations-orchestra/anonymizer#22, operations-orchestra/example-device#8, operations-orchestra/utils#5
+- [x] `SpacyModel` defaults to `en_core_web_trf`; `en_core_web_sm` stays a setting
+- [x] `en_core_web_trf` and a CPU `torch` in the pixi environment and the image, with the import check in `utils/Dockerfile`
+- [x] Named setups: `trf` = `SpacyModel("en_core_web_trf")` + `TagReferee` (Q48); `qwen` added in step 23. `python -m anonymizer.toy --setup`
+- [x] **Drop a finder span that holds a digit** or matches a detector-name pattern (`LV-HB-01`, `ch13`), next to the jargon filter (Q39), for every finder (pays back "Pass 2 replaces run numbers")
+- [x] Tests: the default model, the setups, the digit and detector-name filter
+- [x] [Known limitations](../known-limitations.md): update the default model in "Pass 2 is English only" and "Pass 2 may remove run numbers"
 
 ### 22. Probe: Qwen3-8B as the span finder (Q54, Q55)
 - [ ] Design doc: a section on the LLM span finder (L7): the prompt, a grammar-constrained answer (a JSON list of names as written), temperature 0; the code finds each name, whole word, in the text; what happens to a name the text does not hold
