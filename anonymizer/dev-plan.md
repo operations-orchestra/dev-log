@@ -324,10 +324,10 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 - [x] Tests: the slides' rows (`Mark marked the Mark 1 prototype`, `Victor tested two cases, the victor was Case A`, `Victor tested two cases. Victor was Case A`), `asked victor` against `the victor of the bet`, `Mark Elils confirmed.`
 - [x] [Known limitations](../known-limitations.md): rewrite the SCOWL-size, lower-case and position-rule entries; add the second `Victor` (Q60 c) and the name before a number (Q60 b)
 
-### 25. Grow the referee probe set (`tests/fixtures/hint_probe.example.yaml`)
-- [ ] More sentences per group, and a held-out half kept for any prompt change
-- [ ] The hint kinds new since step 24: lower-case name-words, a hint next to a replaced name
-- [ ] Re-run Qwen3-8B and the tag referee; update the probe record (pays back "the probe set is small")
+### 25. Grow the referee probe set (`tests/fixtures/hint_probe.example.yaml`) — PR operations-orchestra/anonymizer#27
+- [x] More sentences per group, and a held-out half kept for any prompt change
+- [x] The hint kinds new since step 24: lower-case name-words, a hint next to a replaced name
+- [x] Re-run Qwen3-8B and the tag referee; update the probe record (pays back "the probe set is small")
 
 ### 26. Audit `fields` (`audit.py`, `example_device.raw_text`)
 - [ ] `audit.export` writes one entry per string (the text and each field path), each with its own replaced stretches; `audit.score` scores them all
