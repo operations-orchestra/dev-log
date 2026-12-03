@@ -117,6 +117,8 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 | Q62 | Q47, the global expert list | **Dropped.** Qwen3-8B caught every lone family name in a sentence (9/9). |
 | Q63 | A name the LLM finder returns that the text does not hold as written | **A case-insensitive second look**, still whole word, before the name is dropped and counted (step 23). Qwen3-8B returned lower-case `marta` and `ingrid` capitalised. |
 | Q64 | `trf` and Qwen3-8B miss different people | **A combined finder** (spans from both), as a setup next to `trf` and `qwen` (step 23), measured in the step 27 benchmark. |
+| Q66 | The combined finder's referee | **Both variants are setups:** `combined` (spans of `trf` and Qwen3-8B, the Qwen referee) and `combined-tags` (the same spans, the tag referee, Q48). |
+| Q67 | Measuring the setups | **From scratch, after step 23 (step 27):** every input text the test suite holds, the three probe sets and the toy set, each run end to end through Pass 1 only, `trf`, `qwen`, `combined` and `combined-tags`. Replaces the toy-only benchmark. |
 | Q65 | A login that holds a digit (`jdoe2`), dropped by the digit filter | **Left alone.** Logins should never show up in an entry; the digit filter stays as it is. |
 
 ## Steps
@@ -305,14 +307,14 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 - [x] Record [`dev-log/anonymizer/2026-12-03-llm-finder-probe.md`](2026-12-03-llm-finder-probe.md); settle Q55 (Q47 stays dropped, or comes back) and whether an LLM call per record fits the time budget
 - [x] `graphify update .`, a session record and the graph report for that date
 
-### 23. `LlamaSpanModel` (`model.py`) — only if step 22 settles it
-- [ ] A `SpanModel` backend on the same `llama-server` as the referee: timeout, retry and health check shared with `LlamaReferee`; endpoint through `check_endpoint()`
-- [ ] The jargon (Q39) and digit filters of step 21 apply
-- [ ] Output that breaks the contract holds the record back (Q16)
-- [ ] A returned name not found as written gets a **case-insensitive second look**, still whole word, before it is dropped and counted (Q63)
-- [ ] The `qwen` setup = `LlamaSpanModel` + `LlamaReferee`
-- [ ] A **combined** setup: the spans of `SpacyModel("en_core_web_trf")` and `LlamaSpanModel` together, with `LlamaReferee` (Q64)
-- [ ] Tests against a stub server: names found, a name not in the text, a name in another case, broken output, a timeout
+### 23. `LlamaSpanModel` (`model.py`) — only if step 22 settles it — PR operations-orchestra/anonymizer#25
+- [x] A `SpanModel` backend on the same `llama-server` as the referee: timeout, retry and health check shared with `LlamaReferee`; endpoint through `check_endpoint()`
+- [x] The jargon (Q39) and digit filters of step 21 apply
+- [x] Output that breaks the contract holds the record back (Q16)
+- [x] A returned name not found as written gets a **case-insensitive second look**, still whole word, before it is dropped and counted (Q63)
+- [x] The `qwen` setup = `LlamaSpanModel` + `LlamaReferee`
+- [x] Two **combined** setups: the spans of `SpacyModel("en_core_web_trf")` and `LlamaSpanModel` together, with `LlamaReferee` (`combined`) or the tag referee (`combined-tags`) (Q64, Q66)
+- [x] Tests against a stub server: names found, a name not in the text, a name in another case, broken output, a timeout
 
 ### 24. Pass 1 fixes (`matcher.py`, `wordlists.py`, `data/`) (Q60)
 - [ ] A tracked `name_words.txt`: given and family names that are English words but not in `common_en.txt` (Victor, Grace, Hope, Rose, Frank, Bill, Dean, June, Grant, Hunter, Gene, Pat, …), loaded with the common words
@@ -333,9 +335,11 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 - [ ] Tests: a name in a nested field is scored; a field with no name
 - [ ] [Feature debt](../feature-debt.md) and [known limitations](../known-limitations.md): pay back "the audit covers the free text only"
 
-### 27. Toy benchmark: `qwen` against `trf`
-- [ ] `python -m anonymizer.toy` with the `qwen`, `trf` and combined setups: recall, over-redaction, held-back records, time per record
-- [ ] A report in `dev-log/anonymizer/`, and a proposal of recall and over-redaction targets for the team (Q42, Q61), to be set from an audit of real records
+### 27. Measure every setup from scratch (Q67)
+- [ ] A harness that runs a text, with its people on shift, roles and word list, through Pass 1 only, `trf`, `qwen`, `combined` and `combined-tags`, and records each output and time
+- [ ] Inputs: every input text the test suite holds (with the context its test gives and the output it expects where it pins one), the slides' examples, the hint probe set (people on shift built so Pass 1 makes each hint), the span probe set, and the toy set
+- [ ] Scores per input set and per setup: people caught, words kept, rows right, held-back records, time per text; for the toy set, audit recall and over-redaction
+- [ ] A report in `dev-log/anonymizer/`, the slides updated from it, and a proposal of recall and over-redaction targets for the team (Q42, Q61), to be set from an audit of real records
 
 ### 28. Wrap-up
 - [ ] `graphify update .`, a session record and the graph report for that date
