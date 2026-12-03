@@ -47,8 +47,9 @@ Pass 2 is made of **pluggable parts**, each chosen by a setting, so a collaborat
 | L1 | Where an LLM goes first | A **hint referee**, not a replacement for the span finder. `trf` keeps finding undeclared names. |
 | L2 | Runtime | **Option A:** `llama.cpp` `llama-server`, OpenAI-compatible, local or private-network only. |
 | L3 | `trf` | Kept as a full, supported option. Pass 2's parts are plug and play. |
-| L4 | Lowercase single names (`the victor` against `asked victor`) | **Probe done, proposal to confirm** ([probe](../anonymizer/2026-12-03-llm-probe.md)): Qwen3-8B caught 13/13 lowercase people and kept 9/12 words; PERSON-or-PROPN with `trf` caught 6/13 and kept 12/12. The LLM is clearly better, so the proposal is the LLM referee for lowercase hints, with `trf`'s PERSON-or-PROPN rule as the fallback setup. |
+| L4 | Lowercase single names (`the victor` against `asked victor`) | **Decided (2026-12-03, after the [probe](../anonymizer/2026-12-03-llm-probe.md)):** the LLM referee, **Qwen3-8B** (Q4_K_M), decides lowercase hints; `trf`'s PERSON-or-PROPN rule is the fallback setup. In the probe Qwen3-8B caught 13/13 lowercase people and kept 9/12 words; `trf` caught 6/13 and kept 12/12. |
 | L5 | First step | A **probe** of local LLMs against the tag rules on a labelled synthetic set, as a planned dev-plan step (19), before any referee is built. |
+| L6 | `HB` and other nicknames that are jargon | **Decided (2026-12-03): the LLM referee decides them; they are no longer left as jargon.** Supersedes Q51's "jargon wins": a listed nickname or alias that is in `jargon.txt` is matched again and becomes a hint, and the referee decides person or detector from the sentence. In the probe Qwen3-8B got `HB` right in 21/21 sentences (9 people, 12 detector uses). Open: what the `trf` fallback setup does with such a hint (its PERSON tag caught 9/9 people but also 4/12 detector uses in the walkthrough). |
 
 ## Open questions (after the probe)
 

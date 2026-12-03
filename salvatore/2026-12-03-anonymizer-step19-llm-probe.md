@@ -19,6 +19,7 @@ Salvatore ran step 19 in Claude Code in the developer's own terminal and asked f
 | ☐ H1<br>🎯 Direction | Chose the three models from the session's suggestion: Qwen3-8B Q4_K_M with thinking off, Gemma 3 4B it QAT Q4_0, Llama 3.2 3B Instruct Q4_K_M; temperature 0, fixed seed, an answer constrained to `person`/`word`.<br>led_to: #A1, #A4 |
 | ☐ H2<br>🎯 Direction | Asked for all three to be tried and benchmarked, and started step 19.<br>led_to: #A1, #A2, #A3, #A5, #A6 |
 | ☐ H3<br>✅ Approval | Approved the push and PR, and asked for the result tables in the slides and an updated README (commit `986a7c6`). |
+| ☐ H4<br>🎯 Direction | Confirmed L4 (Qwen3-8B as the hint referee, `trf` as the fallback) and decided that the LLM referee identifies `HB` instead of leaving it as jargon (L6, supersedes Q51). |
 
 ## AI decisions
 
@@ -53,8 +54,8 @@ Salvatore ran step 19 in Claude Code in the developer's own terminal and asked f
 - LLM verdicts are repeatable on one backend only (GPU and CPU differ in 1–2 of 68).
 
 ## Open questions
-- **L4:** confirm the LLM referee for lowercase hints (A6).
-- **Q48 for capitalised hints:** the LLM does no better on `Will`/`Mark` (6/6 read as the person) but gets `HB` right 21/21, where Q51 chose jargon wins. Keep Q48 and Q51, or let the LLM referee decide `HB`?
+- ~~**L4:** confirm the LLM referee for lowercase hints (A6).~~ **Decided** by Salvatore: Qwen3-8B is the referee, `trf` the fallback (H4).
+- **Q48 for capitalised hints:** the LLM does no better on `Will`/`Mark` (6/6 read as the person) but gets `HB` right 21/21, where Q51 chose jargon wins. Keep Q48 and Q51, or let the LLM referee decide `HB`? **`HB` decided** by Salvatore: the LLM referee decides it, no longer left as jargon (L6, supersedes Q51; H4). Q48 for `Will`/`Mark` stays open.
 - **Production hardware:** only the laptop was measured; GPU or CPU in the experiment's network is still open, as is sharing a server with the summarizer.
 - **The prompt:** one untuned wording; a held-out half of a larger set is needed before tuning it.
 
