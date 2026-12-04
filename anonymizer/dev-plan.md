@@ -73,7 +73,7 @@ On-call experts are people the shifters call in. They hold an on-call role for a
 | Q39 | Jargon | A PERSON span whose text is in `jargon.txt` is dropped. Glossary terms that are also names (ALICE, Victor, …) are still replaced. |
 | Q40 | spaCy model | The model name is a setting, default `en_core_web_sm`. The toy experiment also runs `en_core_web_trf`. English only (a known limitation). |
 | Q41 | Start-up | The model is loaded once, when the anonymizer is built; if it does not load, start-up fails. A failure on one record still raises `Pass2Unavailable` (Q16). |
-| Q42 | Targets | No recall or over-redaction targets yet: they will be tuned, logged in [feature debt](../feature-debt.md). |
+| Q42 | Targets | No recall or over-redaction targets yet: they will be tuned, logged in [feature debt](../feature-debt.md). **Set in step 27** (agreed 4 December 2026): audit recall ≥ 0.99 shown on about 400 marked occurrences, over-redaction ≤ 0.03, held back ≤ 0.5 %, ≤ 1 s per record ([benchmark](2026-12-03-benchmark.md#proposed-targets-q42-q61)). |
 | Q43 | Plan | Steps 14–18 below. Sending a record's strings to spaCy in one call stays deferred. |
 | Q44 | Phone token | A phone number becomes `[phone]`; `phone` is added to `Span.kind`. |
 | Q45 | Phone formats | International numbers with `+` and national numbers with separators, always. Short internal extensions only right after a cue word (`tel`, `phone`, `call`, `ext`, `x`, `mobile`). Run and fill numbers must survive. The **countries are a setting**, default Switzerland (CERN numbers are Swiss, sometimes French). |
@@ -335,11 +335,11 @@ From the [finder probe](2026-12-03-llm-finder-probe.md) (step 22) and the re-sco
 - [x] Tests: a name in a nested field is scored; a field with no name
 - [x] [Feature debt](../feature-debt.md) and [known limitations](../known-limitations.md): pay back "the audit covers the free text only"
 
-### 27. Measure every setup from scratch (Q67)
-- [ ] A harness that runs a text, with its people on shift, roles and word list, through Pass 1 only, `trf`, `qwen`, `combined` and `combined-tags`, and records each output and time
-- [ ] Inputs: every input text the test suite holds (with the context its test gives and the output it expects where it pins one), the slides' examples, the hint probe set (people on shift built so Pass 1 makes each hint), the span probe set, and the toy set
-- [ ] Scores per input set and per setup: people caught, words kept, rows right, held-back records, time per text, **hints and referee calls per text** (since step 24 every lower-case `will`/`mark` of someone on shift is a referee call); for the toy set, audit recall and over-redaction
-- [ ] A report in `dev-log/anonymizer/`, the slides updated from it, and a proposal of recall and over-redaction targets for the team (Q42, Q61), to be set from an audit of real records
+### 27. Measure every setup from scratch (Q67) — PR operations-orchestra/anonymizer#29
+- [x] A harness that runs a text, with its people on shift, roles and word list, through Pass 1 only, `trf`, `qwen`, `combined` and `combined-tags`, and records each output and time
+- [x] Inputs: every input text the test suite holds (with the context its test gives and the output it expects where it pins one), the slides' examples, the hint probe set (people on shift built so Pass 1 makes each hint), the span probe set, and the toy set
+- [x] Scores per input set and per setup: people caught, words kept, rows right, held-back records, time per text, **hints and referee calls per text** (since step 24 every lower-case `will`/`mark` of someone on shift is a referee call); for the toy set, audit recall and over-redaction
+- [x] A report in [`dev-log/anonymizer/`](2026-12-03-benchmark.md), the slides updated from it, and a proposal of recall and over-redaction targets for the team (Q42, Q61), to be set from an audit of real records
 
 ### 28. Wrap-up
 - [ ] `graphify update .`, a session record and the graph report for that date
