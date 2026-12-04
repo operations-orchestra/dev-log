@@ -67,10 +67,10 @@ Order of the three summarizer plans: **text** (including text stripped from slid
 
 ## Steps
 
-### 0. `LlamaClient` and `check_endpoint` → `utils` (Q14)
-- [ ] `utils/utils/llama.py` holds `LlamaClient`, `LlamaError`, `check_endpoint`, `EndpointRefused`, `ModelLoadError` and the allowlist; the anonymizer imports them from `utils`, its tests unchanged and green
-- [ ] Tests in `utils`: hosted endpoints refused, loopback and RFC 1918 accepted, an allowlist cannot admit a hosted API (moved from `anonymizer/tests/test_model.py`)
-- [ ] `example-device/pixi.toml`: a `test-summarizer` task (`pytest ../summarizer/tests ../utils/tests`)
+### 0. `LlamaClient` and `check_endpoint` → `utils` (Q14) — PRs operations-orchestra/utils#6, operations-orchestra/anonymizer#30, operations-orchestra/example-device#10
+- [x] `utils/utils/llama.py` holds `LlamaClient`, `LlamaError`, `check_endpoint`, `EndpointRefused`, `ModelLoadError` and the allowlist; the anonymizer imports them from `utils`, its tests unchanged and green
+- [x] Tests in `utils`: hosted endpoints refused, loopback and RFC 1918 accepted, an allowlist cannot admit a hosted API (moved from `anonymizer/tests/test_model.py`)
+- [x] `example-device/pixi.toml`: a `test-summarizer` task (`pytest ../utils/tests` for now: `summarizer/tests` does not exist yet, and pytest fails on a missing path; step 2 adds it)
 
 ### 1. New `record` repository (Q22, Q23)
 - [ ] Repository `operations-orchestra/record` with package `record`: `RawRecord`, `SourceAdapter`, `Entry` and the link and status constants, `Anonymized`, `RecordStore`, `schema.sql`
@@ -84,6 +84,7 @@ Order of the three summarizer plans: **text** (including text stripped from slid
 - [ ] `Sentence`, `Summary` (`text` property, `purpose`, `model`, `prompt`), `PartSpan`, `SummaryFailed(reason)` and the `Summarizer` protocol as in the design; the old skeleton `Summary` goes
 - [ ] `summarizer/prompts/incident/v1.md`, loaded by purpose; an unknown purpose raises
 - [ ] A prompt file that has produced a stored summary is never edited: a test checks a hash list of released prompts
+- [ ] `example-device/pixi.toml`: `test-summarizer` gains `../summarizer/tests`, the summarizer's first tests
 
 ### 3. Input numbering and the batch planner (Q9)
 - [ ] Entries numbered `[S1]…[Sn]` in `t_start` order, free text as is, structured entries through `describe()`; summarizer-produced entries are left out
