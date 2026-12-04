@@ -1,11 +1,11 @@
 ---
 name: orchestra-dev-session
-description: One Operations Orchestra development session. Use when the developer says "start step N in plan Y" (or "do step N of the <component> plan", "next step of the anonymizer plan") — implements that step of dev-log/<component>/dev-plan.md test-first, runs the gate, rebuilds the graph, ticks the plan, summarises the session, and pushes and opens PRs only after the developer approves. A human merges.
+description: One Operations Orchestra development session. Use when the developer says "start step N in plan Y" (or "do step N of the <component> plan", "next step of the anonymizer plan") — implements that step of dev-log/<component>/dev-plan.md (or dev-plan-<name>.md for "plan <component>/<name>") test-first, runs the gate, rebuilds the graph, ticks the plan, summarises the session, and pushes and opens PRs only after the developer approves. A human merges.
 ---
 
 # Orchestra dev session
 
-One session = one numbered step of one `dev-log/<component>/dev-plan.md`, started by the developer's request ("start step 2 in plan anonymizer"). Each phase ends on its **done when** line; reach it before starting the next phase.
+One session = one numbered step of one plan in `dev-log/<component>/` (`dev-plan.md`, or `dev-plan-<name>.md` when the component has several), started by the developer's request ("start step 2 in plan anonymizer"). Each phase ends on its **done when** line; reach it before starting the next phase.
 
 **One approval, at the end.** The request itself authorises the work: implement, test, gate, graph, plan update, session record, all local. Nothing is pushed, and no PR is opened, until the developer approves the summary in phase 6. A human merges every PR; never merge.
 
@@ -73,20 +73,22 @@ docker run --rm --read-only --tmpfs /tmp --network none \
 
 ## 2. Pick the step
 
-The developer's request names the plan (component) and the step: "start step N in plan Y". No separate approval: the request is the approval.
+The developer's request names the plan and the step: "start step N in plan Y". No separate approval: the request is the approval.
 
-1. Read `dev-log/<component>/dev-plan.md` (decisions tables included: they bind the implementation).
+**Plan names.** A component with one plan is named by the component (`plan anonymizer` → `dev-log/anonymizer/dev-plan.md`). A component with several plans is named `<component>/<name>` (`plan summarizer/text` → `dev-log/summarizer/dev-plan-text.md`). Below, `<plan>` is `<component>` or `<component>-<name>` (e.g. `summarizer-text`): it names the branch, the session record and the PR title. Step numbers may carry a letter (`9a`, `9b`); `N-1` is the step listed just before.
+
+1. Read the plan file (`dev-log/<component>/dev-plan.md` or `dev-plan-<name>.md`; decisions tables included: they bind the implementation).
 2. Stop, and say a plan comes from a separate design session, when the plan is missing, every step is ticked, or the plan has no `Gate:` line. Stop also when step `N` does not exist or is already ticked.
 3. No step number given ("the next step of plan Y") → take the first step with an unticked box and say which in the first reply.
 4. Mention earlier steps that are only partly ticked, then carry on.
-5. Branch check: `git ls-remote --heads origin feature/<component>-step<N>` in the component repo. Present → **stop**: give its last commit's author and date, and ask: continue on it, or pick another step.
+5. Branch check: `git ls-remote --heads origin feature/<plan>-step<N>` in the component repo. Present → **stop**: give its last commit's author and date, and ask: continue on it, or pick another step.
 
 **Done when:** step `N` is known and no one else's branch is in the way.
 
 ## 3. Branch
 
-- Base: `main`, unless step `N-1` has an unmerged PR; then base on `feature/<component>-step<N-1>` (stacked). Step `N-1` has a box ticked but no pushed branch → stop and tell the developer.
-- In every repository the step changes: check out the base, pull it, and create `feature/<component>-step<N>`.
+- Base: `main`, unless step `N-1` has an unmerged PR; then base on `feature/<plan>-step<N-1>` (stacked). Step `N-1` has a box ticked but no pushed branch → stop and tell the developer.
+- In every repository the step changes: check out the base, pull it, and create `feature/<plan>-step<N>`.
 
 **Done when:** the step branch is checked out.
 
@@ -119,9 +121,9 @@ Then run exactly the plan's `Gate:` command, in the image (see *Where tests and 
 1. Rebuild the graph from the workspace root: `graphify update .` (add `--force` if files moved or were deleted). The graph holds **code only**: `.graphifyignore` keeps out docs, data and config. Never run `/graphify .`, which extracts docs with an LLM.
 2. Copy `graphify-out/GRAPH_REPORT.md` to `dev-log/<member>/YYYY-MM-DD-graph-report.md` (overwrite if present), and check it names nothing from private or uncommitted material.
 3. Gate green → tick the step's boxes in the plan. The PR reference in the step heading is added in phase 7, once the PR exists.
-4. Draft the session record `dev-log/<member>/YYYY-MM-DD-<component>-step<N>-<slug>.md` in the format of the newest record in `dev-log/<member>/` (or any member's, if it is the first): title `# <Member>: <topic>`, the human-decisions table, the AI-decisions table, minor details, and *Links and evidence* in a `<details>` block, with `- graph → [YYYY-MM-DD-graph-report.md](YYYY-MM-DD-graph-report.md)`. Add these sections: **Goal** (plan + step), **Feature debt added**, **Known limitations added**. *Open questions* carries every grilling decision still unsettled and any red tests. Use `PR → (opened on approval)` as a placeholder.
+4. Draft the session record `dev-log/<member>/YYYY-MM-DD-<plan>-step<N>-<slug>.md` in the format of the newest record in `dev-log/<member>/` (or any member's, if it is the first): title `# <Member>: <topic>`, the human-decisions table, the AI-decisions table, minor details, and *Links and evidence* in a `<details>` block, with `- graph → [YYYY-MM-DD-graph-report.md](YYYY-MM-DD-graph-report.md)`. Add these sections: **Goal** (plan + step), **Feature debt added**, **Known limitations added**. *Open questions* carries every grilling decision still unsettled and any red tests. Use `PR → (opened on approval)` as a placeholder.
 5. Draft the PR message for each changed repository:
-   - Title: `<component> step <N>: <step heading>`, e.g. `anonymizer step 0: Repository setup`.
+   - Title: `<plan> step <N>: <step heading>`, e.g. `anonymizer step 0: Repository setup`, `summarizer-text step 1: New record repository`.
    - Body, in this order: *Summary* (one or two sentences: which plan step, what it delivers); *Plan boxes* (each box this repository covers, as a ticked checklist, with its commit hash); *Tests* (what was added, red → green, and the gate result with where it ran: image or provisional); *Design notes for the reviewer* (the AI decisions a reviewer should check); *Feature debt / known limitations added* (or "None"); *Related PRs* (the other repositories' PRs for the same step, and `Depends on <repo>#<n> — merge that first` when stacked); *Before merging* (anything the reviewer must do first). End with the attribution lines from the system reminder, if any.
    - Staged-diff check on the body: no real name, login or e-mail.
 
