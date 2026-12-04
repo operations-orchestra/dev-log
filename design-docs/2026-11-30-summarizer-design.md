@@ -1,6 +1,6 @@
 # Summarizer: design decisions
 
-*Status: draft, 2026-11-30. Covers text-only v1. Evaluation, slide decks, `daily_summary` and the sparsifier's formats are open (last section).*
+*Status: draft, 2026-11-30; amended 2026-12-04 (see "Amendments" at the end, and the [text plan](../summarizer/dev-plan-text.md)). Covers text-only v1. Evaluation, slide decks, `daily_summary` and the sparsifier's formats are open (last section).*
 
 The summarizer drafts a short summary of an incident from the Record entries linked to it. Every sentence cites the entries it drew on. A shifter always reviews the draft and has the final say. The summarizer pre-fills; it never decides.
 
@@ -139,3 +139,20 @@ Any `SummaryFailed` stops the draft. The incident is marked as needing a human s
 4. **Sparsifier formats** and its describers; designed separately, against the `Describer` protocol.
 5. **Elog adapter.** Not written yet; the human-summary path depends on it.
 6. **`which_parts` implementation**, against the protocol above.
+
+---
+
+## Amendments
+
+### 2026-12-04 (text plan, rounds 1–5)
+
+Decisions in full: [`summarizer/dev-plan-text.md`](../summarizer/dev-plan-text.md).
+
+1. **Input size.** Usually 20–30 entries of a few sentences, a few hundred words in all; any number is allowed. The sizing above holds. *(Q2)*
+2. **Room for map-reduce.** v1 makes one call, but: cites always name original Record entries (a later merge step passes them through); a **batch planner** is the single place that decides what happens to input that does not fit (today: to a shifter; later: map-reduce); partial summaries are an internal type and are never stored. *(Q3, Q9)*
+3. **Shared types move to a new `record` package**: `RawRecord`, `SourceAdapter`, `Entry`, `Anonymized`, the `Describer` registry and `RecordStore`. The interfaces above import from `record`, not `utils`. *(Q22, Q23)*
+4. **Model client in `utils`.** `LlamaClient` and `check_endpoint` move from the anonymizer to `utils`; the summarizer's answer is grammar-constrained. *(Q14)*
+5. **Slide text** enters as ordinary records: a `utils` adapter turns a PDF deck into one `RawRecord` per slide (presenter as author), which the anonymizer handles like a logbook record. The summarizer does not know where an entry came from. *(Q10, Q20)*
+6. **Bench-only exception to "local models only".** Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 are benchmarked as a reference ceiling, **only** on hand-written synthetic incidents, after the local anonymizer, from a separate repository (`hosted-bench`) that nothing depends on. The production summarizer is built only with a local `LlamaClient`, and its gate checks that it never imports `anthropic`. This is not a way to deploy a hosted model. *(Q15–Q18, Q24, Q28)*
+7. **Evaluation, first part.** About 10 hand-written incidents (raw synthetic records in the anonymizer's toy-set layout, plus reference key facts), anonymized once and frozen, summarized by every bench setup, graded blind. The pass bar comes after the first run. Training labels and model collapse (open item 1) stay open. *(Q7, Q13, Q19, Q25, Q27–Q30)*
+
