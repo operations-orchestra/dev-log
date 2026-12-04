@@ -72,13 +72,13 @@ Order of the three summarizer plans: **text** (including text stripped from slid
 - [x] Tests in `utils`: hosted endpoints refused, loopback and RFC 1918 accepted, an allowlist cannot admit a hosted API (moved from `anonymizer/tests/test_model.py`)
 - [x] `example-device/pixi.toml`: a `test-summarizer` task (`pytest ../utils/tests` for now: `summarizer/tests` does not exist yet, and pytest fails on a missing path; step 2 adds it)
 
-### 1. New `record` repository (Q22, Q23)
-- [ ] Repository `operations-orchestra/record` with package `record`: `RawRecord`, `SourceAdapter`, `Entry` and the link and status constants, `Anonymized`, `RecordStore`, `schema.sql`
-- [ ] The `Describer` protocol, `register()` and `describe()` with the design's fallback (`'<type> on <element>: <payload keys>'`)
-- [ ] Every import updated in `anonymizer`, `aggregator`, `summarizer`, `utils`, `example-device`, `orchestrator`, `sparsifier`; no shims; `../record` on the pixi `PYTHONPATH`
-- [ ] The `record` tests (store tests moved from where they are now) run in the gate
-- [ ] [Feature debt](../feature-debt.md): pay back the anonymizer's "`RawRecord` is imported across repositories"
-- [ ] `utils/scripts/setup-workspace.sh` clones `record`
+### 1. New `record` repository (Q22, Q23) — PRs operations-orchestra/record#1, operations-orchestra/utils#7, operations-orchestra/aggregator#1, operations-orchestra/anonymizer#31, operations-orchestra/example-device#11, operations-orchestra/orchestrator#1, operations-orchestra/sparsifier#1, operations-orchestra/summarizer#1
+- [x] Repository `operations-orchestra/record` with package `record`: `RawRecord`, `SourceAdapter`, `Entry` and the link and status constants, `Anonymized`, `RecordStore`, `schema.sql`
+- [x] The `Describer` protocol, `register()` and `describe()` with the design's fallback (`'<type> on <element>: <payload keys>'`)
+- [x] Every import updated in `anonymizer`, `aggregator`, `summarizer`, `utils`, `example-device`, `orchestrator`, `sparsifier`; no shims; `../record` on the pixi `PYTHONPATH`
+- [x] The `record` tests (store tests moved from where they are now) run in the gate
+- [x] [Feature debt](../feature-debt.md): pay back the anonymizer's "`RawRecord` is imported across repositories"
+- [x] `utils/scripts/setup-workspace.sh` clones `record`
 
 ### 2. Summarizer types and prompt layout (Q1, Q8)
 - [ ] `Sentence`, `Summary` (`text` property, `purpose`, `model`, `prompt`), `PartSpan`, `SummaryFailed(reason)` and the `Summarizer` protocol as in the design; the old skeleton `Summary` goes

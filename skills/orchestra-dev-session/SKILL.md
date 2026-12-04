@@ -53,7 +53,7 @@ Run every test and the plan's `Gate:` command inside the Docker image `operation
 docker run --rm --read-only --tmpfs /tmp --network none \
   -v "$PWD":/work:ro --entrypoint bash operations-orchestra:latest -c '
     source /opt/orchestra/shell-hook.sh
-    export PYTHONPATH=/work/utils:/work/aggregator:/work/anonymizer:/work/summarizer:/work/sparsifier:/work/orchestrator:/work/example-device
+    export PYTHONPATH=/work/record:/work/utils:/work/aggregator:/work/anonymizer:/work/summarizer:/work/sparsifier:/work/orchestrator:/work/example-device
     cd /work/example-device
     pytest -q -p no:cacheprovider && pytest -q -p no:cacheprovider ../anonymizer/tests'
 ```
